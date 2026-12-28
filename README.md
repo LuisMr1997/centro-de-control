@@ -1,6 +1,17 @@
-# Centro de Control
+<p align="center">
+  <img src="docs/images/logo.png" alt="Centro de Control app icon" width="128" height="128">
+</p>
 
-**One native macOS window to find, prepare, run and watch every local project you develop.**
+<h1 align="center">Centro de Control</h1>
+
+<p align="center"><strong>One native macOS window to find, prepare, run and watch every local project you develop.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/LuisMr1997/centro-de-control/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/LuisMr1997/centro-de-control?label=download"></a>
+  <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-black?logo=apple">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
 [Español](README.es.md) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -44,16 +55,31 @@ It is a local development tool. It does not deploy to servers and it does not re
 
 ## Screenshots
 
-> **TODO:** the images below are placeholders. Their files do not exist yet and will be added under `docs/images/`.
+Captured over a demo environment of public repositories. The interface is shown in Spanish, its source language; it is also translated into English.
 
-| View | Image |
-| --- | --- |
-| Main window: environments, projects and a running log | ![TODO: main window](docs/images/main-window.png) |
-| Setup sheet for a freshly cloned project | ![TODO: setup sheet](docs/images/setup-sheet.png) |
-| Outgoing HTTP calls | ![TODO: outgoing HTTP calls](docs/images/outgoing-calls.png) |
-| Destinations setup | ![TODO: destinations setup](docs/images/destinations.png) |
-| Coding agent usage | ![TODO: agent usage](docs/images/agent-usage.png) |
-| Command palette | ![TODO: command palette](docs/images/command-palette.png) |
+**Main window**: environments, projects and the coloured log of a running project, with JSON formatted and HTTP calls highlighted.
+
+![Main window with environments, projects and a running log](docs/images/screens/main-window.png)
+
+**Setup sheet** for a freshly cloned project: what it needs on this Mac and the exact commands it will run.
+
+![Setup sheet of a freshly cloned Next.js project](docs/images/screens/setup-sheet.png)
+
+**Outgoing HTTP calls** of a project, with request and response headers and bodies.
+
+![Outgoing HTTP calls table with a selected POST request](docs/images/screens/outgoing-calls.png)
+
+**Destinations**: which endpoints each environment file points to, per destination.
+
+![Destinations setup with Local, Pruebas and Producción](docs/images/screens/destinations.png)
+
+**Terminal button**: open the project in your terminal, free or with a coding agent.
+
+![Terminal menu with the detected coding agents](docs/images/screens/agent-picker.png)
+
+**Command palette** (⌘K): jump to any project or action.
+
+![Command palette filtering projects](docs/images/screens/command-palette.png)
 
 ## Feature tour
 
@@ -219,6 +245,16 @@ To run the app itself, nothing else is mandatory. **Homebrew is not required.** 
 | Android SDK (`adb`, emulator) | Android devices and builds | Install Android Studio |
 | Docker Desktop | Compose stacks | Install it yourself; setup can open it |
 | CodexBar CLI | Agent usage | One click in the usage panel |
+
+## Download
+
+1. Download `Centro-de-Control-<version>.zip` from the [latest release](https://github.com/LuisMr1997/centro-de-control/releases/latest) and check it against the `.sha256` file published next to it (`shasum -a 256 -c <file>.sha256`).
+2. Unzip it and move **Centro de Control.app** to `/Applications` (or `~/Applications`).
+3. Open it once. The app is not notarized with an Apple Developer ID, so macOS blocks the first launch. Open **System Settings › Privacy & Security**, scroll to the message about Centro de Control and choose **Open Anyway**. On macOS 15, right-click › Open no longer skips this step.
+
+   From a terminal you can instead remove the download quarantine: `xattr -dr com.apple.quarantine "/Applications/Centro de Control.app"`.
+
+The release is built from the tagged commit; if you prefer, build it yourself as described below.
 
 ## Build from source
 

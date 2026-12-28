@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Centro de Control reference: stacks, flags and install</title>
+<meta name="description" content="Check whether Centro de Control runs your stack, then look up its features, requirements, install steps, build command and command-line flags.">
+<link rel="canonical" href="https://luismr1997.github.io/centro-de-control/reference.html">
+<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
+<meta name="theme-color" content="#26305c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Centro de Control">
+<meta property="og:url" content="https://luismr1997.github.io/centro-de-control/reference.html">
+<meta property="og:title" content="Centro de Control reference: stacks, flags and install">
+<meta property="og:description" content="Check whether Centro de Control runs your stack, then look up its features, requirements, install steps, build command and command-line flags.">
+<meta property="og:image" content="https://luismr1997.github.io/centro-de-control/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Centro de Control app icon and name over a navy and teal grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Centro de Control reference: stacks, flags and install">
+<meta name="twitter:description" content="Check whether Centro de Control runs your stack, then look up its features, requirements, install steps, build command and command-line flags.">
+<meta name="twitter:image" content="https://luismr1997.github.io/centro-de-control/images/social-preview.png">
+<style>
+/* Palette and type shared with index.html; layout is denser */
+:root{--bg:#f7f9fb;--ink:#101a33;--mut:#4c5872;--ln:#d3dae5;--link:#0b5f7c;--navy:#152453;--band:#e8eef4;--f:#0b5f7c;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1222;--ink:#eef2fa;--mut:#a9b4cb;--ln:#2a3550;--link:#74cfe2;--navy:#121d45;--band:#121a2f;--f:#74cfe2}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--f);outline-offset:3px;border-radius:4px}
+main:focus{outline:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;background:#fff;color:#101a33;padding:10px 16px;z-index:9}.skip:focus{top:12px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;text-wrap:balance}
+/* Header: a strip of the landing's blueprint */
+.top{--f:#fff;position:sticky;top:0;z-index:5;min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding:6px 24px;color:#fff;background:linear-gradient(rgb(255 255 255/.055) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgb(255 255 255/.055) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(100deg,#26305c 0,#16296a 38%,#0f4a74 72%,#0a6c80 100%)}
+.top nav{display:flex;flex-wrap:wrap;gap:0 22px}
+.top a{color:#fff;text-decoration:none;padding:10px 0;font-size:15px}.top a:hover{text-decoration:underline}
+.top a[aria-current]{font-weight:650;box-shadow:inset 0 -2px #3fd67e}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:650;margin-right:auto;padding:0}.brand img{width:40px;height:40px;margin-left:-4px;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff)}
+.lay{display:grid;grid-template-columns:248px minmax(0,1fr)}
+.rail{border-right:1px solid var(--ln);padding:28px 16px 28px 24px;position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto}
+.rail ul,.toc ul{list-style:none;margin:0;padding:0}
+.rail a,.toc a{display:block;padding:6px 10px;color:var(--mut);text-decoration:none;border-left:2px solid transparent;font-size:14px}.rail a:hover{color:var(--ink)}.rail a[aria-current]{color:var(--ink);border-color:var(--link);font-weight:600}
+.toc{display:none}
+main{max-width:1132px;padding:0 40px 72px;min-width:0}
+main>section{padding:48px 0 0}
+h1{font-size:clamp(30px,3.4vw,44px);line-height:1.05;letter-spacing:-.03em;font-weight:720}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.02em;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+h3{font-size:16px;line-height:1.35}
+.lead{color:var(--mut);margin:12px 0 0;max-width:46em}h3+.lead{margin-top:3px}
+#cli h3{margin-top:28px}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px 48px;align-items:start}
+.tag{font-size:19px;line-height:1.45;color:var(--mut);margin:14px 0 22px;max-width:29em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;border-radius:10px;font-weight:650;font-size:15px;text-decoration:none;border:1px solid var(--mut);color:var(--ink)}.b:hover{background:var(--band)}
+.b.d{background:var(--navy);color:#fff;border-color:rgb(255 255 255/.25)}.b.d:hover{background:#22397c}
+.facts{margin:0;font-size:14px;border-top:2px solid var(--ink)}.facts div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--ln)}.facts dt{color:var(--mut)}.facts dd{margin:0}
+figure{margin-top:32px}figcaption{font-size:14px;color:var(--mut);margin-top:10px}
+.cap{display:block;overflow:hidden;border-radius:10px;background:#ececef;box-shadow:0 0 0 1px var(--ln)}.cap:focus-visible{border-radius:10px}.cap img{display:block;width:100%;height:auto}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+/* Tables */
+.t{width:100%;border-collapse:collapse;margin-top:6px}.t th,.t td{text-align:left;vertical-align:top;padding:9px 20px 9px 0;border-bottom:1px solid var(--ln)}.t thead th{font-weight:500;font-size:13px;color:var(--mut)}.t tbody th{width:200px;font-weight:600}.t.fl tbody th{width:44%}.t3 td{width:38%}
+code,kbd{font:13px/1.5 var(--mono);background:var(--band);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}.t th code{font-weight:500}
+.find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:16px 0 6px}.find label{font-weight:600}.find [type=search]{font-family:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:8px;min-height:44px;padding:8px 12px;width:min(320px,100%)}.find input::placeholder{color:var(--mut);opacity:1}.find output{color:var(--mut)}
+.find .ck{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}.ck input{width:18px;height:18px;margin:0;accent-color:var(--link)}
+/* Stack list: names only by default, one line per stack with its rule when searching */
+.sk{list-style:none;margin:0;padding:0}.sk li{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 16px;padding:3px 0}.sk b{font-weight:600}.how{color:var(--mut)}
+.compact .how{display:none}.compact .sk li{display:inline}.compact .sk b{font-weight:400}.compact .sk li:not(:last-child) b::after{content:", "}
+.none{padding:16px 0;border-bottom:1px solid var(--ln)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;margin:0}.fg div{padding:13px 0;border-bottom:1px solid var(--ln);display:grid;grid-template-columns:136px minmax(0,1fr);gap:14px}.fg dt{font-weight:600}.fg dd{margin:0;color:var(--mut)}.fg b{color:var(--ink)}
+.steps{margin:14px 0 0;padding-left:24px}.steps li{padding:4px 0 8px 6px}.steps li::marker{color:var(--link);font-weight:650}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px}.split h3{margin-top:18px}
+.cb-w{position:relative;margin-top:14px}pre{margin:0;background:var(--band);border:1px solid var(--ln);border-radius:8px;padding:16px 124px 16px 16px;font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.cp{position:absolute;top:8px;right:8px;font-family:inherit;font-size:14px;font-weight:600;min-height:40px;min-width:72px;padding:0 14px;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:8px;cursor:pointer}.cp:hover{border-color:var(--ink)}
+footer{border-top:1px solid var(--ln);padding:16px 24px 28px;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}footer p{margin-right:auto}footer a{padding:10px 0;display:inline-block}
+@media (max-width:1180px){.ov,.fg{grid-template-columns:minmax(0,1fr)}.facts{max-width:560px}}
+@media (max-width:860px){html{scroll-padding-top:16px}.top{position:static;padding:6px 20px}.lay{grid-template-columns:minmax(0,1fr)}.rail{display:none}.toc{display:block;border-bottom:1px solid var(--ln)}.toc summary{padding:12px 20px;min-height:44px;font-weight:600;cursor:pointer}.toc summary:focus-visible{outline-offset:-3px}.toc ul{padding:0 10px 12px}.toc a{padding:10px}main{padding:0 20px 56px}.split{grid-template-columns:minmax(0,1fr)}footer{padding-inline:20px}}
+@media (max-width:560px){.top .opt{display:none}.t thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.t tr{display:block;border-bottom:1px solid var(--ln);padding:9px 0}.t tbody th,.t.fl tbody th,.t td{display:block;width:auto;padding:0;border:0}.t td{margin-top:2px}.sk li,.fg div{grid-template-columns:minmax(0,1fr);gap:2px}.sk li{padding:5px 0}.shots{grid-template-columns:minmax(0,1fr)}.b{flex:1 1 100%}.tag{font-size:18px}pre{padding:56px 14px 14px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="index.html"><img src="images/logo.png" srcset="images/favicon.png 1x, images/logo.png 2x" alt="" width="40" height="40">Centro de Control</a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="reference.html" aria-current="page">Reference</a><a class="opt" href="https://github.com/LuisMr1997/centro-de-control">GitHub</a><a class="opt" href="https://github.com/LuisMr1997/centro-de-control/blob/main/README.es.md" lang="es" hreflang="es">Español</a></nav></header>
+<details class="toc"><summary>On this page</summary><nav aria-label="On this page, compact"><ul><li><a href="#overview">Overview</a></li><li><a href="#stacks">Will it run my project?</a></li><li><a href="#features">Features</a></li><li><a href="#tools">Terminals, editors, agents</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#install">Install</a></li><li><a href="#build">Build from source</a></li><li><a href="#cli">Command-line flags</a></li><li><a href="#keys">Shortcuts</a></li><li><a href="#files">Files and privacy</a></li><li><a href="#guides">Technical guides</a></li></ul></nav></details>
+<div class="lay">
+<nav class="rail" aria-label="On this page"><ul><li><a href="#overview">Overview</a></li><li><a href="#stacks">Will it run my project?</a></li><li><a href="#features">Features</a></li><li><a href="#tools">Terminals, editors, agents</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#install">Install</a></li><li><a href="#build">Build from source</a></li><li><a href="#cli">Command-line flags</a></li><li><a href="#keys">Shortcuts</a></li><li><a href="#files">Files and privacy</a></li><li><a href="#guides">Technical guides</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section id="overview" aria-labelledby="ttl"><div class="ov"><div><h1 id="ttl">Centro de Control reference</h1>
+<p class="tag">One native macOS window to find, prepare, run and watch every local project you develop.</p>
+<div class="cta"><a class="b d" href="https://github.com/LuisMr1997/centro-de-control/releases/latest">Download for macOS</a><a class="b s" href="https://github.com/LuisMr1997/centro-de-control">View source on GitHub</a></div></div>
+<dl class="facts"><div><dt>Platform</dt><dd>macOS 15 or later</dd></div><div><dt>License</dt><dd><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/LICENSE">MIT</a></dd></div><div><dt>Built with</dt><dd>SwiftUI and Swift 6, no Swift package dependencies</dd></div><div><dt>Languages</dt><dd>Spanish and English, following your macOS language</dd></div><div><dt>Telemetry</dt><dd>None in the code</dd></div><div><dt>Needs</dt><dd>Nothing else to open it. Homebrew is not required.</dd></div></dl></div>
+<figure><a class="cap" href="images/screens/main-window.png"><picture><source type="image/webp" srcset="images/screens/main-window.webp"><img loading="lazy" src="images/screens/main-window.png" width="1600" height="944" alt="Main window: the sidebar lists running, pinned and recent projects, and the panel shows the colored log of orders-sync with HTTP calls and formatted JSON"></picture><span class="vh">Open full size</span></a><figcaption>The app over a demo environment of public repositories. All captures on this page show the Spanish interface.</figcaption></figure></section>
+
+<section id="stacks"><h2>Will it run my project?</h2>
+<div class="find" id="finder" role="search" hidden><label for="q">Find your stack</label><input id="q" type="search" placeholder="spring, expo, go" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="ck"><input id="all" type="checkbox"> Show the rule for every stack</label><output id="n" for="q"></output></div>
+<table class="t" id="st"><thead><tr><th scope="col">Area</th><th scope="col">Recognized projects</th></tr></thead><tbody>
+<tr><th scope="row">Web</th><td><ul class="sk">
+<li data-builtin="web" data-k="web node javascript typescript js ts nextjs"><b>Next.js</b> <span class="how">Found by the <code>next</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts nuxtjs"><b>Nuxt</b> <span class="how">Found by the <code>nuxt</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts nest"><b>NestJS</b> <span class="how">Found by the <code>@nestjs/core</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>Angular</b> <span class="how">Found by the <code>@angular/core</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>SvelteKit</b> <span class="how">Found by the <code>@sveltejs/kit</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>Svelte</b> <span class="how">Found by the <code>svelte</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>Astro</b> <span class="how">Found by the <code>astro</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>Remix</b> <span class="how">Found by the <code>@remix-run/react</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts vuejs"><b>Vue</b> <span class="how">Found by the <code>vue</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts reactjs cra"><b>React</b> <span class="how">Found by the <code>react</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>Electron</b> <span class="how">Found by the <code>electron</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts expressjs"><b>Express</b> <span class="how">Found by the <code>express</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>Fastify</b> <span class="how">Found by the <code>fastify</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web node javascript typescript js ts"><b>Vite</b> <span class="how">Found by the <code>vite</code> dependency in <code>package.json</code>; runs the project's own script.</span></li>
+<li data-builtin="web" data-k="web nodejs npm yarn pnpm bun javascript typescript js ts"><b>Node.js</b> <span class="how">Found by a <code>package.json</code> script named <code>dev</code>, <code>start</code>, <code>serve</code> or <code>develop</code>, or starting with <code>dev</code> or <code>start</code>. Any other web project appears under this name.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Mobile</th><td><ul class="sk">
+<li data-builtin="expo" data-k="mobile ios android javascript typescript"><b>Expo</b> <span class="how">Found by the <code>expo</code> dependency in <code>package.json</code>; starts Metro and opens the Android app.</span></li>
+<li data-builtin="react-native" data-k="mobile ios android reactnative javascript typescript"><b>React Native</b> <span class="how">Found by the <code>react-native</code> dependency in <code>package.json</code>; starts Metro and opens the Android app.</span></li>
+<li data-builtin="android" data-k="mobile apk kotlin java"><b>Android (Gradle)</b> <span class="how">Kotlin or Java. Found by <code>gradlew</code> and an <code>applicationId</code> in <code>app/build.gradle</code> or <code>app/build.gradle.kts</code>; builds, installs and opens the app on a device or emulator.</span></li>
+<li data-recipe="flutter" data-k="mobile dart flutter"><b>Flutter</b> <span class="how">Dart. Found by the Flutter SDK in <code>pubspec.yaml</code>; runs <code>flutter run</code>, default port 8090.</span></li>
+</ul></td></tr>
+<tr><th scope="row">JVM</th><td><ul class="sk">
+<li data-recipe="java-spring-maven" data-k="springboot kotlin java spring"><b>Spring Boot (Maven)</b> <span class="how">Java. Found by <code>spring-boot</code> in <code>pom.xml</code>; runs <code>spring-boot:run</code>, default port 8080.</span></li>
+<li data-recipe="java-spring-gradle" data-k="springboot java/kotlin spring"><b>Spring Boot (Gradle)</b> <span class="how">Java/Kotlin. Found by the Spring Boot plugin in <code>build.gradle</code> or <code>build.gradle.kts</code>; runs <code>bootRun</code>, default port 8080.</span></li>
+<li data-recipe="java-spring-maven-module" data-k="springboot monorepo java spring"><b>Spring Boot (Maven module)</b> <span class="how">Java. Found by <code>spring-boot</code> in the <code>pom.xml</code> of a multi-module build; builds the module and runs its JAR, default port 8080.</span></li>
+<li data-recipe="java-spring-gradle-module" data-k="springboot monorepo java/kotlin spring"><b>Spring Boot (Gradle module)</b> <span class="how">Java/Kotlin. Found by the Spring Boot plugin in a module of a multi-module build; runs that module's <code>bootRun</code>, default port 8080.</span></li>
+<li data-recipe="java-maven" data-k="jvm java java"><b>Maven</b> <span class="how">Java. Found by <code>pom.xml</code>; runs <code>exec:java</code> with the exec plugin, otherwise <code>package</code>.</span></li>
+<li data-recipe="java-gradle" data-k="jvm java/kotlin java"><b>Gradle (JVM)</b> <span class="how">Java/Kotlin. Found by <code>build.gradle</code> or <code>build.gradle.kts</code>, without an Android manifest; runs <code>gradle run</code>.</span></li>
+<li data-recipe="mule3" data-k="mulesoft esb java mule"><b>Mule 3</b> <span class="how">Java. Found by <code>mule-project.xml</code> and <code>pom.xml</code> for a 3.x runtime; builds, deploys and starts Mule.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Python</th><td><ul class="sk">
+<li data-recipe="python-django" data-k="py python django"><b>Django</b> <span class="how">Python. Found by <code>manage.py</code> plus <code>requirements.txt</code>, <code>requirements/base.txt</code>, <code>pyproject.toml</code> or <code>Pipfile</code>; runs <code>manage.py runserver</code>, default port 8000.</span></li>
+<li data-recipe="python-fastapi" data-k="py python fastapi"><b>FastAPI</b> <span class="how">Python. Found by <code>fastapi</code> in <code>pyproject.toml</code> or the requirements files; runs <code>uvicorn --reload</code>, default port 8000.</span></li>
+<li data-recipe="python-flask" data-k="py python flask"><b>Flask</b> <span class="how">Python. Found by <code>flask</code> in <code>pyproject.toml</code> or <code>requirements.txt</code>; runs <code>flask run --debug</code>, default port 5001.</span></li>
+<li data-recipe="python-streamlit" data-k="py python streamlit"><b>Streamlit</b> <span class="how">Python. Found by <code>streamlit</code> in <code>pyproject.toml</code> or <code>requirements.txt</code>; runs <code>streamlit run</code>, default port 8501.</span></li>
+<li data-recipe="python" data-k="py uv poetry python python"><b>Python</b> <span class="how">Found by <code>pyproject.toml</code>, <code>requirements.txt</code>, <code>setup.py</code>, <code>Pipfile</code> or <code>uv.lock</code>; runs <code>main.py</code>, <code>app.py</code>, <code>run.py</code> or <code>src/main.py</code>.</span></li>
+</ul></td></tr>
+<tr><th scope="row">PHP</th><td><ul class="sk">
+<li data-recipe="php-laravel" data-k="php laravel"><b>Laravel</b> <span class="how">PHP. Found by <code>artisan</code> and <code>composer.json</code>; runs <code>composer run dev</code> or <code>artisan serve</code>, default port 8000.</span></li>
+<li data-recipe="php-symfony" data-k="php symfony"><b>Symfony</b> <span class="how">PHP. Found by <code>composer.json</code> and <code>bin/console</code>; runs <code>php -S</code> on <code>public/</code>, default port 8000.</span></li>
+<li data-recipe="php" data-k="composer php php"><b>PHP</b> <span class="how">Found by <code>composer.json</code>, <code>index.php</code> or <code>public/index.php</code>; runs <code>php -S</code>, default port 8000.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Ruby</th><td><ul class="sk">
+<li data-recipe="ruby-rails" data-k="ror ruby rails"><b>Rails</b> <span class="how">Ruby. Found by <code>Gemfile</code> and <code>config/application.rb</code>; runs <code>bin/dev</code> or <code>rails server</code>, default port 3000.</span></li>
+<li data-recipe="ruby-jekyll" data-k="site ruby jekyll"><b>Jekyll</b> <span class="how">Ruby. Found by <code>_config.yml</code> and <code>jekyll</code> in the <code>Gemfile</code>; runs <code>jekyll serve</code>, default port 4000.</span></li>
+<li data-recipe="ruby" data-k="rack sinatra ruby ruby"><b>Ruby (Rack)</b> <span class="how">Ruby. Found by <code>Gemfile</code>; runs <code>rackup</code> or <code>app.rb</code>, default port 9292.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Other languages</th><td><ul class="sk">
+<li data-recipe="go" data-k="golang go go"><b>Go</b> <span class="how">Found by <code>go.mod</code>; runs <code>air</code> when configured, otherwise <code>go run</code>, default port 8080.</span></li>
+<li data-recipe="rust" data-k="cargo rust rust"><b>Rust</b> <span class="how">Found by <code>Cargo.toml</code>; runs <code>cargo run</code>, <code>trunk serve</code> or <code>cargo leptos watch</code>, default port 8080.</span></li>
+<li data-recipe="dotnet" data-k="dotnet net csharp fsharp f# aspnet c# .net"><b>.NET</b> <span class="how">C#. Found by a <code>.csproj</code>, <code>.fsproj</code>, <code>.sln</code> or <code>.slnx</code> file; runs <code>dotnet watch run</code>.</span></li>
+<li data-recipe="deno" data-k="ts typescript deno"><b>Deno</b> <span class="how">TypeScript. Found by <code>deno.json</code> or <code>deno.jsonc</code>; runs <code>deno task dev</code> or <code>main.ts</code>, default port 8000.</span></li>
+<li data-recipe="elixir-phoenix" data-k="elixir phoenix"><b>Phoenix</b> <span class="how">Elixir. Found by <code>:phoenix</code> in <code>mix.exs</code>; runs <code>mix phx.server</code>, default port 4000.</span></li>
+<li data-recipe="elixir" data-k="elixir elixir"><b>Elixir (Mix)</b> <span class="how">Elixir. Found by <code>mix.exs</code>; runs <code>mix run --no-halt</code>.</span></li>
+<li data-recipe="dart" data-k="dart dart"><b>Dart</b> <span class="how">Found by <code>pubspec.yaml</code>; runs <code>dart run</code>.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Apple</th><td><ul class="sk">
+<li data-recipe="swift-package" data-k="spm swift swift"><b>Swift Package</b> <span class="how">Swift. Found by <code>Package.swift</code>; runs <code>swift run</code>.</span></li>
+<li data-recipe="xcode" data-k="ios macos iphone cocoapods swift swift"><b>Xcode</b> <span class="how">Swift. Found by an <code>.xcodeproj</code> or <code>.xcworkspace</code>; opens it in Xcode.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Sites</th><td><ul class="sk">
+<li data-recipe="hugo" data-k="site generator hugo"><b>Hugo</b> <span class="how">Site generator. Found by <code>hugo.toml</code>, <code>hugo.yaml</code>, <code>hugo.json</code>, or <code>baseURL</code> in <code>config.toml</code>; runs <code>hugo server</code>, default port 1313.</span></li>
+<li data-recipe="static-site" data-k="website html html"><b>Static site</b> <span class="how">HTML. Found by <code>index.html</code> without a <code>package.json</code>; serves the folder, default port 8080.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Containers and scripts</th><td><ul class="sk">
+<li data-builtin="compose" data-k="containers"><b>Docker Compose</b> <span class="how">Found by <code>compose.yaml</code>, <code>compose.yml</code>, <code>docker-compose.yml</code> or <code>docker-compose.yaml</code>; starts the stack and follows its logs.</span></li>
+<li data-builtin="script" data-k="shell bash sh"><b>Start script</b> <span class="how">Found by the first <code>run*.sh</code> or <code>start*.sh</code> at the repository root; runs it.</span></li>
+<li data-builtin="launcher" data-k="shell bash sh microservices"><b>Multi-service launcher</b> <span class="how">A <code>run*.sh</code> or <code>start*.sh</code> script with a <code>json</code> branch that lists its services; starts the services you pick, each with its own log.</span></li>
+</ul></td></tr>
+<tr><th scope="row">Task runners</th><td><ul class="sk">
+<li data-recipe="procfile" data-k="foreman heroku  procfile"><b>Procfile</b> <span class="how">Any language. Found by <code>Procfile.dev</code> or <code>Procfile</code>; runs <code>overmind start</code>.</span></li>
+<li data-recipe="justfile" data-k="just"><b>just</b> <span class="how">Any language. Found by a <code>dev</code>, <code>run</code>, <code>serve</code> or <code>start</code> recipe in the <code>justfile</code>; runs it with <code>just</code>.</span></li>
+<li data-recipe="taskfile" data-k="taskfile  task"><b>Task</b> <span class="how">Any language. Found by <code>Taskfile.yml</code> or <code>Taskfile.yaml</code>; runs <code>task dev</code>.</span></li>
+<li data-recipe="makefile" data-k="make  make"><b>Makefile</b> <span class="how">Any language. Found by a <code>dev</code>, <code>run</code>, <code>serve</code>, <code>start</code> or <code>up</code> target in the <code>Makefile</code>; runs that target.</span></li>
+</ul></td></tr>
+</tbody></table>
+<p class="none" id="none" hidden>No built-in match for that name. You can add a stack yourself with a JSON recipe: see the <a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/recipes.md">recipe catalog</a>.</p>
+<p class="lead">Built-in detection covers web, mobile, Compose and start scripts; 34 bundled recipes cover the rest. Each folder gives one run option, from the first rule that matches, and a monorepo can expose several. Exact order and rules: <a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/project-detection.md">project detection</a>.</p></section>
+
+<section id="features"><h2>Features</h2><dl class="fg"><div><dt>Environments</dt><dd>Every subfolder of your environments home is one environment, with its project count, running count and unread notices.</dd></div><div><dt>Project detection</dt><dd>Looks for Git repositories up to three levels deep and reads their files. Scans again every 20 seconds.</dd></div><div><dt>Run and stop</dt><dd>Start, Restart and Stop act on the project's own command, with the right runtime for that project only. Processes keep running after you quit the app.</dd></div><div><dt>Readiness gate</dt><dd>Checks for missing dependencies, runtimes, tools or env files before launching. If something is missing, the setup sheet opens.</dd></div><div><dt>Setup sheet</dt><dd>Lists what the project needs on this Mac. Review the exact commands, then <b>Install and Start</b> runs the pending steps in order.</dd></div><div><dt>Live state</dt><dd>Stopped, running with PID and clickable ports, or running outside the app. Read from real processes every few seconds.</dd></div><div><dt>Logs</dt><dd>Normalizes web servers, JVM apps, Metro, logcat, Maven, Gradle and Compose. Vertical JSON, folded framework frames, line filter, errors-only, find and raw mode.</dd></div><div><dt>Blocking notices</dt><dd>Busy port, compilation error, missing dependency, crash, failed service. Repeats are grouped with a counter. They stay inside the app.</dd></div><div><dt>Outgoing HTTP calls</dt><dd>Method, status, duration, full URL, headers and bodies. For Node web projects started from the app, and Android apps that log through OkHttp's interceptor. Copy as cURL.</dd></div><div><dt>Android</dt><dd>Build, install, open and stop apps on a device or emulator, with logcat. If the selected emulator is showing another app, looks for a free one or boots an available AVD.</dd></div><div><dt>Destinations</dt><dd>Named sets of values (API, database, server). Shows which one the project points to and writes the matching keys after you confirm.</dd></div><div><dt>Build artifacts</dt><dd>Lists WAR, EAR, JAR, APK, AAB, web bundles and recipe outputs. Masks credentials found in URLs.</dd></div><div><dt>Scheduled tasks</dt><dd>Spring <code>@Scheduled</code> and NestJS <code>@Cron</code>, read from source with a readable schedule.</dd></div><div><dt>RAM and CPU</dt><dd>For the selected environment, with a breakdown per project. Docker containers and apps on devices are not counted.</dd></div><div><dt>Menu bar</dt><dd>Shows whether something is running, lists running and recent projects, and opens the main window.</dd></div><div><dt>Agent usage</dt><dd>Limits used, reset times and pace for supported agent accounts. The data comes from the CodexBar command-line tool.</dd></div></dl>
+<div class="shots"><figure><a class="cap" href="images/screens/setup-sheet.png"><picture><source type="image/webp" srcset="images/screens/setup-sheet.webp"><img loading="lazy" src="images/screens/setup-sheet.png" width="1600" height="912" alt="Setup sheet for saas-starter: Node is installed; pnpm, dependencies and an env file are pending, with the four commands that will run"></picture><span class="vh">Open full size</span></a><figcaption>Setup sheet: what a fresh clone needs, and the exact commands.</figcaption></figure>
+<figure><a class="cap" href="images/screens/outgoing-calls.png"><picture><source type="image/webp" srcset="images/screens/outgoing-calls.webp"><img loading="lazy" src="images/screens/outgoing-calls.png" width="1600" height="944" alt="Outgoing calls table with time, method, status, duration and URL; a selected POST request shows its JSON request and response"></picture><span class="vh">Open full size</span></a><figcaption>Outgoing HTTP calls of a Node project.</figcaption></figure>
+<figure><a class="cap" href="images/screens/destinations.png"><picture><source type="image/webp" srcset="images/screens/destinations.webp"><img loading="lazy" src="images/screens/destinations.png" width="1600" height="912" alt="Destinations setup listing configuration keys by file and environment, with the current value and role of each one"></picture><span class="vh">Open full size</span></a><figcaption>Destinations: detected keys to review before anything is written.</figcaption></figure>
+<figure><a class="cap" href="images/screens/command-palette.png"><picture><source type="image/webp" srcset="images/screens/command-palette.webp"><img loading="lazy" src="images/screens/command-palette.png" width="1600" height="912" alt="Command palette with the search st, listing matching projects and actions such as prepare, open in Finder and unpin"></picture><span class="vh">Open full size</span></a><figcaption>Command palette (⌘K): jump to a project or action.</figcaption></figure></div></section>
+
+<section id="tools"><h2>Terminals, editors, agents</h2>
+<table class="t"><thead><tr><th scope="col">Kind</th><th scope="col">Detected on your Mac</th></tr></thead><tbody>
+<tr><th scope="row">Coding agents (17)</th><td>Claude Code, OpenCode, Hermes, Codex, Gemini CLI, Cursor Agent, Amp, Goose, Aider, Qwen Code, Crush, Factory Droid, Kiro, GitHub Copilot CLI, Cline, Kilo Code, Gentle Shell. Shell aliases that wrap an agent appear as their own entries.</td></tr>
+<tr><th scope="row">Terminals</th><td>Warp, Ghostty, iTerm2, kitty, WezTerm, Alacritty, Hyper, Tabby, Terminal. Hyper and Tabby open the folder only.</td></tr>
+<tr><th scope="row">Editors</th><td>Visual Studio Code, Cursor, Windsurf, Zed, Sublime Text, Nova, Xcode, Android Studio and several JetBrains IDEs.</td></tr>
+</tbody></table>
+<div class="shots"><figure><a class="cap" href="images/screens/agent-picker.png"><picture><source type="image/webp" srcset="images/screens/agent-picker.webp"><img loading="lazy" src="images/screens/agent-picker.png" width="1600" height="912" alt="Terminal button menu: open the project in Ghostty on its own or with Claude Code, OpenCode, Hermes, Codex or GitHub Copilot CLI"></picture><span class="vh">Open full size</span></a><figcaption>Terminal button: open the project on its own or with an agent.</figcaption></figure></div></section>
+
+<section id="requirements"><h2>Requirements</h2><p class="lead">macOS 15 or later is all the app needs to open. It uses these tools only when a project needs them.</p>
+<table class="t t3"><thead><tr><th scope="col">Tool</th><th scope="col">Used for</th><th scope="col">If it is missing</th></tr></thead><tbody>
+<tr><th scope="row">Git</th><td>Cloning your repositories</td><td>Install the Xcode Command Line Tools</td></tr>
+<tr><th scope="row">mise</th><td>Language runtimes and build tools</td><td>Setup can install it with the official installer</td></tr>
+<tr><th scope="row">nvm</th><td>Node versions, when you already use it</td><td>Setup installs Node through mise</td></tr>
+<tr><th scope="row">npm, yarn, pnpm or bun</th><td>Node dependencies and scripts</td><td>npm comes with Node; setup can install yarn or pnpm</td></tr>
+<tr><th scope="row">JDK, Maven, Gradle</th><td>JVM and Android projects</td><td>Setup can install them with mise</td></tr>
+<tr><th scope="row">Android SDK</th><td>Android devices and builds</td><td>Install Android Studio</td></tr>
+<tr><th scope="row">Docker Desktop</th><td>Compose stacks</td><td>Install it yourself; setup can open it</td></tr>
+<tr><th scope="row">CodexBar CLI</th><td>Agent usage</td><td>One click in the usage panel</td></tr>
+</tbody></table></section>
+
+<section id="install"><h2>Install</h2><div class="split"><div><ol class="steps"><li>Download the .zip from the <a href="https://github.com/LuisMr1997/centro-de-control/releases/latest">latest release</a> and unzip it.</li><li>Move <b>Centro de Control.app</b> to <b>Applications</b>.</li><li>Open it once. macOS blocks this first launch.</li><li>Go to <b>System Settings › Privacy &amp; Security</b>, scroll to the message about Centro de Control and choose <b>Open Anyway</b>.</li><li>Allow access to your projects folder if macOS asks for it.</li></ol></div>
+<div><h3>Why does macOS block it?</h3><p class="lead">The app is not notarized with an Apple Developer ID. On macOS 15, right-click › Open no longer skips this step.</p>
+<h3>From a terminal instead</h3><p class="lead">This removes the download quarantine, so you can skip steps 3 and 4.</p>
+<div class="cb-w"><pre id="cmd-q">xattr -dr com.apple.quarantine "/Applications/Centro de Control.app"</pre><button class="cp" type="button" data-copy="cmd-q" hidden>Copy</button></div></div></div></section>
+
+<section id="build"><h2>Build from source</h2><p class="lead">Requires Xcode 26 or later. This signs the build to run locally, without the project's own certificate. macOS may ask for folder access again after each rebuild.</p>
+<div class="cb-w"><pre id="cmd-b">git clone https://github.com/LuisMr1997/centro-de-control.git
+cd centro-de-control
+xcodebuild -scheme CentroDeControl -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY=- build
+open "build/Build/Products/Release/Centro de Control.app"</pre><button class="cp" type="button" data-copy="cmd-b" hidden>Copy</button></div></section>
+
+<section id="cli"><h2>Command-line flags</h2><p class="lead">The app binary can print what it detects without opening the window. Use one flag per run. Output is in Spanish and can contain local paths, so review it before you share it.</p>
+<div class="cb-w"><pre id="cmd-f">APP="/Applications/Centro de Control.app/Contents/MacOS/Centro de Control"
+"$APP" --readiness-scan ~/Developer/my-project</pre><button class="cp" type="button" data-copy="cmd-f" hidden>Copy</button></div>
+<h3>Scans</h3><p class="lead">These do not change your projects or install anything.</p>
+<table class="t fl"><thead><tr><th scope="col">Flag</th><th scope="col">Prints</th></tr></thead><tbody>
+<tr><th scope="row"><code>--readiness-scan &lt;repo&gt;</code></th><td>Every run option with its command, the env files setup would write, and what is missing.</td></tr>
+<tr><th scope="row"><code>--artifacts-scan &lt;repo&gt;</code></th><td>Build outputs with type, date, size and the endpoints read from inside each one.</td></tr>
+<tr><th scope="row"><code>--destinos-scan &lt;repo&gt;</code></th><td>Configuration keys with their role, proposed destinations, and where the config and the last build point. Credentials are masked.</td></tr>
+<tr><th scope="row"><code>--installed-scan &lt;repo&gt;</code></th><td>Android: version and endpoints of the APK installed on each connected device.</td></tr>
+<tr><th scope="row"><code>--emulator-scan &lt;repo&gt; [serial]</code></th><td>Connected devices, the app each one shows, available AVDs and the device the app would choose. Nothing is booted.</td></tr>
+<tr><th scope="row"><code>--tasks-scan &lt;repo&gt;</code></th><td>Scheduled tasks and where they were read from.</td></tr>
+<tr><th scope="row"><code>--agents-scan</code></th><td>Coding agents detected, with their commands.</td></tr>
+<tr><th scope="row"><code>--quota-scan</code></th><td>Usage of those agents' accounts, through CodexBar. Uses the network.</td></tr>
+<tr><th scope="row"><code>--paths-check</code></th><td>Android SDK, JDKs, projects folder, editors, mise and CodexBar found on this Mac.</td></tr>
+<tr><th scope="row"><code>--render-check &lt;log&gt;</code></th><td>How many lines of a log end in JSON, and how many can be pretty-printed.</td></tr>
+<tr><th scope="row"><code>--print-codexbar-install</code></th><td>The script that installs the CodexBar CLI, without running it.</td></tr>
+</tbody></table>
+<h3>Commands that change things</h3><p class="lead">These run project commands. Use them only with repositories you trust.</p>
+<table class="t fl"><thead><tr><th scope="col">Flag</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row"><code>--setup-run &lt;repo&gt;</code></th><td>Runs the pending setup steps and writes missing env files with their default values. It does not start the project.</td></tr>
+<tr><th scope="row"><code>--selftest [name | /absolute/path]</code></th><td>Without a target, lists environments, projects, what is running, agents and devices. With a target, starts that project, waits for it, makes an HTTP GET and stops it. A project that was already running is left alone.</td></tr>
+<tr><th scope="row"><code>--open-terminal &lt;bundle-id&gt; &lt;dir&gt; [command]</code></th><td>Opens that terminal app in the folder.</td></tr>
+</tbody></table>
+<p class="lead">Exit codes, view rendering and the flags that open a part of the interface are in the <a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/diagnostics.md">diagnostics guide</a>.</p></section>
+
+<section id="keys"><h2>Shortcuts</h2><table class="t"><thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead><tbody><tr><th scope="row"><kbd>⌘K</kbd></th><td>Go to a project or action</td></tr><tr><th scope="row"><kbd>⌘R</kbd></th><td>Start the project shown (web, script and recipe panels)</td></tr><tr><th scope="row"><kbd>⌘F</kbd></th><td>Find in the log</td></tr><tr><th scope="row"><kbd>⌘,</kbd></th><td>Settings</td></tr></tbody></table></section>
+
+<section id="files"><h2>Files and privacy</h2><p class="lead">The app is not sandboxed: it runs your projects' commands with your user's permissions. Scanning can execute the <code>json</code> command of a repository's launcher script. Read <a href="https://github.com/LuisMr1997/centro-de-control/blob/main/SECURITY.md">the security notes</a> before using it with repositories you do not trust.</p>
+<table class="t fl"><thead><tr><th scope="col">Location</th><th scope="col">Content</th></tr></thead><tbody>
+<tr><th scope="row"><code>~/Library/Application Support/Centro de Control</code></th><td>Your recipes, destinations, copied builds, downloaded tools and Mule runtimes</td></tr>
+<tr><th scope="row"><code>~/Library/Application Support/CentroDeControl/device-backups</code></th><td>Android app data saved before replacing an app signed with another key</td></tr>
+<tr><th scope="row"><code>~/Library/Logs/CentroDeControl</code></th><td>Process output and recorded HTTP calls</td></tr>
+<tr><th scope="row"><code>~/Library/Caches/com.luismarin.CentroDeControl</code></th><td>Copies of installed APKs and the detection corpus</td></tr>
+<tr><th scope="row">macOS Keychain</th><td>Destination credentials</td></tr>
+<tr><th scope="row">macOS user defaults</th><td>Preferences, pinned and known projects</td></tr>
+</tbody></table></section>
+
+<section id="guides"><h2>Technical guides</h2><table class="t"><thead><tr><th scope="col">Guide</th><th scope="col">Read it to</th></tr></thead><tbody><tr><th scope="row"><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/architecture.md">Architecture</a></th><td>See how the app is put together</td></tr><tr><th scope="row"><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/project-detection.md">Project detection</a></th><td>Know what is recognized, and in which order</td></tr><tr><th scope="row"><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/recipes.md">Recipe catalog</a></th><td>Add or replace a stack with JSON</td></tr><tr><th scope="row"><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/launcher-contract.md">Launcher contract</a></th><td>Connect your repository's own start script</td></tr><tr><th scope="row"><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/diagnostics.md">Diagnostics</a></th><td>Use every command-line flag</td></tr><tr><th scope="row"><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/testing.md">Testing</a></th><td>Run the test suite</td></tr></tbody></table></section>
+</main></div>
+<footer><p>© 2026 Luis Marín. <a href="https://github.com/LuisMr1997/centro-de-control/blob/main/LICENSE">MIT License</a></p><a href="index.html">Home</a><a href="https://github.com/LuisMr1997/centro-de-control">Source</a><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/README.es.md" lang="es" hreflang="es">README en español</a></footer>
+<span class="vh" role="status" id="cps"></span>
+<script>
+// Stack finder: without JavaScript the table shows every stack with its rule.
+const q = document.getElementById('q'), all = document.getElementById('all'), count = document.getElementById('n');
+const none = document.getElementById('none'), table = document.getElementById('st');
+const rows = [...table.tBodies[0].rows];
+const stacks = [...table.querySelectorAll('.sk li')].map(el => ({
+  el,
+  tokens: [el.querySelector('b'), ...el.querySelectorAll('.how code')].map(n => n.textContent).concat(el.dataset.k)
+    .join(' ').toLowerCase().split(/[^a-z0-9.#+]+/).filter(Boolean)
+}));
+// A comma separates alternatives; every word inside one must match the start of a term.
+function find() {
+  const groups = q.value.toLowerCase().split(',').map(g => g.split(/[^a-z0-9.#+]+/).filter(Boolean)).filter(g => g.length);
+  const asked = q.value.replace(/[\s,]/g, '') !== '';
+  let shown = 0;
+  stacks.forEach(({ el, tokens }) => {
+    const hit = !asked || groups.some(g => g.every(w => tokens.some(t => t.startsWith(w))));
+    el.hidden = !hit;
+    if (hit) shown++;
+  });
+  rows.forEach(r => { r.hidden = !r.querySelector('li:not([hidden])'); });
+  table.classList.toggle('compact', !asked && !all.checked);
+  table.hidden = !shown;
+  none.hidden = shown > 0;
+  count.textContent = !asked ? '' : shown === 1 ? '1 match' : shown + ' matches';
+}
+document.getElementById('finder').hidden = false;
+q.addEventListener('input', find);
+all.addEventListener('change', find);
+find();
+// Copy buttons: if the clipboard is not available, select the text and say so
+const status = document.getElementById('cps');
+document.querySelectorAll('.cp').forEach(button => {
+  let timer;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    const source = document.getElementById(button.dataset.copy);
+    let message = 'Copied';
+    try { await navigator.clipboard.writeText(source.textContent); }
+    catch { getSelection().selectAllChildren(source); message = 'Press ⌘C'; }
+    button.textContent = status.textContent = message;
+    clearTimeout(timer);
+    timer = setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 2500);
+  });
+});
+// Mark the current section in the rail
+const rail = [...document.querySelectorAll('.rail a')];
+const sections = rail.map(a => document.querySelector(a.getAttribute('href')));
+function mark() {
+  let i = 0;
+  sections.forEach((s, n) => { if (s.getBoundingClientRect().top < 140) i = n; });
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = sections.length - 1;
+  rail.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+}
+addEventListener('scroll', mark, { passive: true });
+mark();
+</script>
+</body>
+</html>

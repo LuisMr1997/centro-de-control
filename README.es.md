@@ -1,6 +1,17 @@
-# Centro de Control
+<p align="center">
+  <img src="docs/images/logo.png" alt="Icono de la app Centro de Control" width="128" height="128">
+</p>
 
-**Una sola ventana nativa de macOS para encontrar, preparar, ejecutar y vigilar todos los proyectos que desarrollas en local.**
+<h1 align="center">Centro de Control</h1>
+
+<p align="center"><strong>Una sola ventana nativa de macOS para encontrar, preparar, ejecutar y vigilar todos los proyectos que desarrollas en local.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/LuisMr1997/centro-de-control/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/LuisMr1997/centro-de-control?label=descargar"></a>
+  <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-black?logo=apple">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
+  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-blue"></a>
+</p>
 
 [English](README.md) · [Documentación](#documentación) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
 
@@ -44,16 +55,31 @@ Es una herramienta de desarrollo local. No despliega en servidores ni sustituye 
 
 ## Capturas
 
-> **TODO:** las imágenes siguientes son marcadores de posición. Sus archivos todavía no existen y se añadirán en `docs/images/`.
+Capturas tomadas sobre un ambiente demo de repositorios públicos.
 
-| Vista | Imagen |
-| --- | --- |
-| Ventana principal: ambientes, proyectos y un log en vivo | ![TODO: ventana principal](docs/images/main-window.png) |
-| Ventana de preparación de un proyecto recién clonado | ![TODO: ventana de preparación](docs/images/setup-sheet.png) |
-| Llamadas HTTP salientes | ![TODO: llamadas HTTP salientes](docs/images/outgoing-calls.png) |
-| Configuración de destinos | ![TODO: configuración de destinos](docs/images/destinations.png) |
-| Uso de los agentes de programación | ![TODO: uso de los agentes](docs/images/agent-usage.png) |
-| Paleta de comandos | ![TODO: paleta de comandos](docs/images/command-palette.png) |
+**Ventana principal**: ambientes, proyectos y el log con colores de un proyecto en ejecución, con el JSON formateado y las llamadas HTTP resaltadas.
+
+![Ventana principal con ambientes, proyectos y un log en vivo](docs/images/screens/main-window.png)
+
+**Ventana de preparación** de un proyecto recién clonado: lo que necesita en esta Mac y los comandos exactos que ejecutará.
+
+![Ventana de preparación de un proyecto Next.js recién clonado](docs/images/screens/setup-sheet.png)
+
+**Llamadas HTTP salientes** de un proyecto, con cabeceras y cuerpos de la petición y la respuesta.
+
+![Tabla de llamadas salientes con una petición POST seleccionada](docs/images/screens/outgoing-calls.png)
+
+**Destinos**: a qué endpoints apunta cada archivo de entorno, por destino.
+
+![Configuración de destinos con Local, Pruebas y Producción](docs/images/screens/destinations.png)
+
+**Botón de terminal**: abre el proyecto en tu terminal, libre o con un agente de programación.
+
+![Menú de terminal con los agentes detectados](docs/images/screens/agent-picker.png)
+
+**Paleta de comandos** (⌘K): salta a cualquier proyecto o acción.
+
+![Paleta de comandos filtrando proyectos](docs/images/screens/command-palette.png)
 
 ## Recorrido por las funciones
 
@@ -219,6 +245,16 @@ Para ejecutar la app no hace falta nada más. **Homebrew no es necesario.** La a
 | SDK de Android (`adb`, emulador) | Dispositivos y compilaciones Android | Instala Android Studio |
 | Docker Desktop | Stacks de Compose | Instálalo tú; la preparación puede abrirlo |
 | CLI de CodexBar | Uso de los agentes | Un clic en el panel de uso |
+
+## Descarga
+
+1. Descarga `Centro-de-Control-<versión>.zip` de la [última versión](https://github.com/LuisMr1997/centro-de-control/releases/latest) y compruébalo con el archivo `.sha256` que se publica junto a él (`shasum -a 256 -c <archivo>.sha256`).
+2. Descomprímelo y mueve **Centro de Control.app** a `/Applications` (o a `~/Applications`).
+3. Ábrela una vez. La app no está notarizada con un Developer ID de Apple, así que macOS bloquea el primer arranque. Abre **Ajustes del Sistema › Privacidad y seguridad**, baja hasta el aviso sobre Centro de Control y elige **Abrir igualmente**. En macOS 15, clic derecho › Abrir ya no evita este paso.
+
+   Desde una terminal puedes quitar la cuarentena de la descarga: `xattr -dr com.apple.quarantine "/Applications/Centro de Control.app"`.
+
+La versión publicada se compila desde el commit etiquetado; si lo prefieres, compílala tú como se explica a continuación.
 
 ## Compilar desde el código
 

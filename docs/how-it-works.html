@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>How Centro de Control works: find, prepare, run and watch</title>
+<meta name="description" content="How Centro de Control finds your repositories, prepares a fresh clone, runs it and shows its logs, ports and HTTP calls in one native macOS window.">
+<link rel="canonical" href="https://luismr1997.github.io/centro-de-control/how-it-works.html">
+<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
+<meta name="theme-color" content="#26305c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Centro de Control">
+<meta property="og:url" content="https://luismr1997.github.io/centro-de-control/how-it-works.html">
+<meta property="og:title" content="How Centro de Control works: find, prepare, run and watch">
+<meta property="og:description" content="One native macOS window to find, prepare, run and watch every local project you develop.">
+<meta property="og:image" content="https://luismr1997.github.io/centro-de-control/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Centro de Control app icon and name over a navy and teal grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Centro de Control works: find, prepare, run and watch">
+<meta name="twitter:description" content="One native macOS window to find, prepare, run and watch every local project you develop.">
+<meta name="twitter:image" content="https://luismr1997.github.io/centro-de-control/images/social-preview.png">
+<style>
+/* Palette and type are the landing page's */
+:root{--bg:#f7f9fb;--ink:#101a33;--mut:#4c5872;--ln:#d3dae5;--link:#0b5f7c;--navy:#152453;--band:#e8eef4;--f:#0b5f7c}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1222;--ink:#eef2fa;--mut:#a9b4cb;--ln:#2a3550;--link:#74cfe2;--navy:#121d45;--band:#121a2f;--f:#74cfe2}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:8px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.rail a{transition:color .18s ease-out}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+a{color:var(--link);text-underline-offset:3px}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}
+:focus-visible{outline:3px solid var(--f);outline-offset:3px;border-radius:4px}
+main:focus{outline:0}
+.w{width:min(1200px,100% - 48px);margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;background:#fff;color:#101a33;padding:10px 16px;z-index:9}.skip:focus{top:12px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif}
+h2{font-size:clamp(28px,3.2vw,42px);line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+h3{font-size:clamp(23px,2.2vw,29px);line-height:1.18;letter-spacing:-.02em;text-wrap:balance}
+/* Opening: the tagline is the headline, and its verbs are the table of contents */
+.hero{--f:#fff;color:#fff;background:linear-gradient(rgb(255 255 255/.055) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgb(255 255 255/.055) 1px,transparent 1px) 50% 0/48px 48px,linear-gradient(155deg,#26305c 0,#16296a 38%,#0f4a74 72%,#0a6c80 100%)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:16px 0}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+.top a{color:#fff;text-decoration:none;padding:10px 2px;font-size:15px}.top a:hover,.top a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:650;margin-right:auto;padding:0}.brand img{width:48px;height:48px;margin-left:-5px;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff)}
+.open{padding-block:52px 88px}
+h1{font-size:clamp(36px,5.9vw,80px);line-height:1.06;letter-spacing:-.036em;font-weight:720;max-width:14.5em;text-wrap:pretty}
+h1 a{color:#7ff0b2;text-decoration-thickness:.045em;text-underline-offset:.12em}h1 a:hover{text-decoration-thickness:.09em}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:40px}
+.get p{font-size:14px;color:#d5e2f0;margin-left:12px}
+.b{display:inline-flex;align-items:center;min-height:48px;padding:11px 20px;border-radius:10px;font-weight:650;font-size:16px;text-decoration:none;border:1px solid transparent}
+.b.p{background:#3fd67e;color:#06251a}.b.p:hover{background:#63e498}
+.b.s{border-color:rgb(255 255 255/.6);color:#fff}.b.s:hover{background:rgb(255 255 255/.12)}
+.b.d{background:var(--navy);color:#fff;margin-top:22px;border-color:rgb(255 255 255/.25)}.b.d:hover{background:#22397c}
+/* Chapters */
+.story{display:grid;grid-template-columns:130px minmax(0,1fr);column-gap:56px}
+.rail{position:sticky;top:0;align-self:start;padding-top:82px;z-index:1}
+.rail ol{list-style:none;margin:0;padding:0}.rail a{display:block;padding:8px 0;color:var(--mut);text-decoration:none;font-size:19px;line-height:1.4;font-weight:600;letter-spacing:-.01em}.rail a:hover{color:var(--ink)}.rail a[aria-current]{color:var(--link);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.ch{padding:80px 0 88px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:40px 56px;align-items:start}
+.ch+.ch{border-top:1px solid var(--ln)}
+.ch>h2{grid-column:1/-1;max-width:16em;font-size:clamp(32px,4vw,52px);line-height:1.06}
+.full{grid-column:1/-1}
+.sub{grid-column:1/-1;padding-top:32px}.sub p{margin-top:12px;max-width:42em}
+.tx{max-width:36em}.tx>*+*{margin-top:18px}.tx h3+p{margin-top:12px}
+.tx ul{padding-left:20px;margin-bottom:0}.tx li{padding:3px 0}
+.n{font-size:15px;color:var(--mut)}
+.names{margin:0}.names dt{font-weight:650;font-size:15px}.names dd{margin:4px 0 0}.names dd.n{margin-top:6px}.names dt:not(:first-child){border-top:1px solid var(--ln);margin-top:20px;padding-top:20px}
+.pairs{margin:0;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:26px 56px}.pairs>div{border-top:1px solid var(--ln);padding-top:18px}.pairs dt{font-weight:650}.pairs dd{margin:3px 0 0;color:var(--mut);font-size:15.5px}
+/* Captures. A cut shows the --w by --h region of the 1600 px capture that starts at --x, --y */
+.cap{display:block;position:relative;overflow:hidden;border-radius:12px;background:#ececef;box-shadow:0 0 0 1px var(--ln),0 24px 50px -24px rgb(4 12 40/.5)}
+.cap:focus-visible{border-radius:12px}
+.cap img{display:block;width:100%;height:auto}
+.cut{aspect-ratio:var(--w)/var(--h)}
+.cut img{position:absolute;max-width:none;width:calc(1600/var(--w)*100%);left:calc(var(--x)/var(--w)*-100%);top:calc(var(--y)/var(--h)*-100%)}
+.c-side{--x:0;--y:0;--w:345;--h:842}
+.c-pal{--x:460;--y:186;--w:680;--h:566}
+.c-setup{--x:410;--y:184;--w:780;--h:570}
+.c-menu{--x:1120;--y:0;--w:480;--h:420}
+.c-log{--x:346;--y:186;--w:910;--h:434}
+.c-out{--x:346;--y:186;--w:1254;--h:726}
+.c-dest{--x:226;--y:76;--w:1148;--h:784}
+.side{max-width:370px;justify-self:end;width:100%}
+figcaption{font-size:14px;line-height:1.45;color:var(--mut);margin-top:14px}
+/* After the chapters */
+.band{background:var(--band);padding:72px 0}
+.band h2{max-width:16em}.band .l{font-size:clamp(20px,2.1vw,27px);line-height:1.45;letter-spacing:-.015em;font-weight:560;margin:26px 0 20px}.band .l+p{color:var(--mut);max-width:44em}
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 64px;padding-top:88px}
+.two>div>p{color:var(--mut);margin-top:14px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);padding:18px 0;border-top:1px solid var(--ln)}.steps li:before{content:counter(s);font-size:22px;font-weight:650;color:var(--link);font-variant-numeric:tabular-nums;line-height:1.2}.steps h3{font-size:17px;line-height:1.5;letter-spacing:0}.steps p{color:var(--mut);font-size:16px;margin-top:3px}
+.cmd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cmd code{flex:1 1 260px;min-width:0;font-size:14px;overflow-wrap:anywhere;background:var(--band);border:1px solid var(--ln);border-radius:8px;padding:11px 12px}
+.cmd button{font-family:inherit;font-size:15px;font-weight:600;min-height:44px;min-width:84px;padding:0 16px;color:var(--ink);background:transparent;border:1px solid var(--mut);border-radius:8px;cursor:pointer}.cmd button:hover{background:var(--band)}
+.guides{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}.guides li{border-top:1px solid var(--ln)}.guides a{display:block;padding:14px 0;font-weight:600;text-decoration:none}.guides a b{text-decoration:underline;text-decoration-thickness:1px}.guides a:hover b{text-decoration-thickness:2px}.guides a span{display:block;color:var(--mut);font-weight:400;font-size:15px}
+footer{margin-top:88px;border-top:1px solid var(--ln);padding:28px 0 44px;font-size:15px;color:var(--mut)}footer .w{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}footer p{margin-right:auto}footer .w>a{padding:10px 0}
+@media (max-width:980px){html{scroll-padding-top:56px}.story,.two{grid-template-columns:minmax(0,1fr)}.rail{padding:0;background:var(--bg);border-bottom:1px solid var(--ln)}.rail ol{display:flex;flex-wrap:wrap;gap:0 24px}.rail a{font-size:17px;padding:11px 0}.ch{padding:56px 0 72px}}
+@media (max-width:760px){.ch,.pairs{grid-template-columns:minmax(0,1fr)}.ch{gap:28px}.side{justify-self:start}.sub{padding-top:20px}.open{padding-block:28px 64px}}
+@media (max-width:600px){.w{width:calc(100% - 32px)}.two{padding-top:64px}.band{padding:48px 0}.guides{grid-template-columns:minmax(0,1fr)}.b{flex:1 1 100%;justify-content:center;text-align:center}.b.d{display:flex}.get p{margin-left:0}.top nav{gap:0 18px}.cap{border-radius:8px}footer{margin-top:64px}
+/* Tighter cuts keep the interface legible on a phone */
+.c-pal{--x:486;--y:210;--w:420;--h:400}.c-setup{--x:434;--y:206;--w:440;--h:450}.c-menu{--x:1240;--w:360}.c-log{--w:560;--h:440}.c-out{--w:640;--h:726}.c-dest{--x:250;--y:98;--w:560;--h:480}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+<div class="w top"><a class="brand" href="index.html"><img src="images/logo.png" alt="" width="48" height="48">Centro de Control</a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="reference.html">Reference</a><a href="https://github.com/LuisMr1997/centro-de-control">GitHub</a><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/README.es.md" lang="es" hreflang="es">Español</a></nav></div>
+<div class="w open"><h1>One native macOS window to <a href="#find">find</a>, <a href="#prepare">prepare</a>, <a href="#run">run</a> and <a href="#watch">watch</a> every local project you develop.</h1>
+<div class="get"><a class="b p" href="https://github.com/LuisMr1997/centro-de-control/releases/latest">Download for macOS</a><a class="b s" href="https://github.com/LuisMr1997/centro-de-control">View source on GitHub</a><p>macOS 15 or later. Free and open source (MIT).</p></div></div>
+</header>
+<main id="main" tabindex="-1">
+<div class="w story">
+<nav class="rail" aria-label="Chapters"><ol><li><a href="#find">Find</a></li><li><a href="#prepare">Prepare</a></li><li><a href="#run">Run</a></li><li><a href="#watch">Watch</a></li></ol></nav>
+<div>
+<section class="ch" id="find" aria-labelledby="find-t"><h2 id="find-t">Find what is in all those folders</h2>
+<div class="tx"><p>You have client work in one folder, side projects in another and three kinds of start command in each. Centro de Control reads the repositories and works out what each one can run.</p><p>Each folder in your environments home becomes an environment. Clone something new and it appears on its own: the app scans again every 20 seconds.</p><p>It understands <code>package.json</code> apps, Expo and React Native, native Android, Docker Compose, your own start scripts, and everything covered by its 34 recipes.</p><p>The sidebar groups projects into running, pinned, recent and the rest, each with its main technology, branch and last activity.</p><p class="n"><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/project-detection.md">How detection works</a></p></div>
+<figure class="side"><a class="cap cut c-side" href="images/screens/main-window.png"><picture><source type="image/webp" srcset="images/screens/main-window.webp"><img loading="lazy" src="images/screens/main-window.png" width="1600" height="944" alt="Sidebar with the environment picker, two running projects, a pinned one and recent projects in Next.js, React, Flask, Spring, Expo and SvelteKit"></picture><span class="vh">Open full size</span></a><figcaption>Running first, then pinned and recent. The captures show the interface in Spanish; it is also translated into English and follows your macOS language.</figcaption></figure>
+<div class="tx"><h3>Or press ⌘K and type two letters</h3><p>The command palette jumps to a project, prepares it, builds it for a destination, reveals it in Finder or pins it. The search ignores accents and accepts several words.</p></div>
+<figure><a class="cap cut c-pal" href="images/screens/command-palette.png"><picture><source type="image/webp" srcset="images/screens/command-palette.webp"><img loading="lazy" src="images/screens/command-palette.png" width="1600" height="912" alt="Command palette filtered by the letters st, with actions to open, prepare, reveal in Finder or unpin storefront-api and other matching projects"></picture><span class="vh">Open full size</span></a></figure></section>
+
+<section class="ch" id="prepare" aria-labelledby="prepare-t"><h2 id="prepare-t">Prepare a fresh clone without reading its setup notes</h2>
+<div class="tx"><p>When a new repository appears, a sheet lists what it needs on this Mac:</p><ul><li>a Node version, a language runtime or a JDK</li><li>package managers and build tools</li><li>the project’s dependencies</li><li><code>.env</code> files created from their templates, asking only for values it cannot infer</li><li>Docker, or the Android SDK</li></ul><p>Look at the exact commands if you want to. Then <strong>Install and Start</strong> runs the pending steps in order and launches the project.</p><p>If a required step fails, it stops there and you can retry from that point.</p></div>
+<figure><a class="cap cut c-setup" href="images/screens/setup-sheet.png"><picture><source type="image/webp" srcset="images/screens/setup-sheet.webp"><img loading="lazy" src="images/screens/setup-sheet.png" width="1600" height="912" alt="Setup sheet for saas-starter: Node is installed; pnpm, dependencies and an env file are pending, with the four commands that will run"></picture><span class="vh">Open full size</span></a><figcaption>The setup sheet of a Next.js project, with its commands unfolded.</figcaption></figure></section>
+
+<section class="ch" id="run" aria-labelledby="run-t"><h2 id="run-t">Run it, and know that it is really running</h2>
+<figure class="full"><a class="cap" href="images/screens/main-window.png"><picture><source type="image/webp" srcset="images/screens/main-window.webp"><img loading="lazy" src="images/screens/main-window.png" width="1600" height="944" alt="Main window: orders-sync is running with its PID, command and Node version, buttons to restart and stop it, and its colored log below"></picture><span class="vh">Open full size</span></a><figcaption>A running project: its PID, its command, the Node version in use, and Restart and Stop.</figcaption></figure>
+<div class="tx"><p>Before launching, a readiness gate checks for missing dependencies, runtimes, tools and env files. You get the setup sheet instead of a process that would fail.</p><p>Each process runs with the right runtime for that project only. For Node, the app uses the version the project asks for and shows why it chose it.</p></div>
+<div class="tx"><p>The state comes from real processes: PID, clickable ports, and even the dev server you started in a terminal and forgot.</p><p>The toolbar shows RAM and CPU with a breakdown per project, and the menu bar lists what is running. Processes keep running after you quit the app.</p></div>
+<div class="sub"><h3>Open it where you like to work</h3><p>The terminal button opens the project on its own or with a coding agent already started. Only the terminals installed on your Mac are offered.</p></div>
+<figure><a class="cap cut c-menu" href="images/screens/agent-picker.png"><picture><source type="image/webp" srcset="images/screens/agent-picker.webp"><img loading="lazy" src="images/screens/agent-picker.png" width="1600" height="912" alt="Terminal button menu: open the project in Ghostty on its own or with Claude Code, OpenCode, Hermes, Codex or GitHub Copilot CLI"></picture><span class="vh">Open full size</span></a><figcaption>The agents found on this Mac, one click away.</figcaption></figure>
+<dl class="names"><dt>17 coding agents</dt><dd>Claude Code, OpenCode, Hermes, Codex, Gemini CLI, Cursor Agent, Amp, Goose, Aider, Qwen Code, Crush, Factory Droid, Kiro, GitHub Copilot CLI, Cline, Kilo Code and Gentle Shell.</dd><dt>Terminals</dt><dd>Warp, Ghostty, iTerm2, kitty, WezTerm, Alacritty, Hyper, Tabby and Terminal.</dd><dd class="n">Hyper and Tabby open the folder only, without an agent.</dd><dt>Editors</dt><dd>Visual Studio Code, Cursor, Windsurf, Zed, Sublime Text, Nova, Xcode, Android Studio and several JetBrains IDEs.</dd></dl></section>
+
+<section class="ch" id="watch" aria-labelledby="watch-t"><h2 id="watch-t">Watch the line that matters</h2>
+<div class="tx"><p>One renderer handles web servers, JVM apps, Metro, logcat, Maven, Gradle and Compose. Time, level, HTTP method, status, URL and logger each have a color. JSON is printed vertically, and framework frames fold away so your own code stands out.</p></div>
+<div class="tx"><p>The bell collects what stops you: a busy port, a compilation error, a missing dependency, a crash. Repeated errors are grouped with a counter, and a click takes you to the project.</p></div>
+<figure class="full"><a class="cap cut c-log" href="images/screens/main-window.png"><picture><source type="image/webp" srcset="images/screens/main-window.webp"><img loading="lazy" src="images/screens/main-window.png" width="1600" height="944" alt="Detail of the log: a line filter, errors-only and readable or raw modes above HTTP calls colored by method and status, and an order printed as vertical JSON"></picture><span class="vh">Open full size</span></a><figcaption>Filter lines, keep only errors, or switch from Readable to Raw.</figcaption></figure>
+<div class="sub"><h3>What is my app calling?</h3><p>The <strong>Outgoing</strong> tab answers that for Node web projects you start from the app, and for Android apps that use OkHttp’s logging interceptor. Select a call to see its headers and bodies, or copy it as cURL.</p></div>
+<figure class="full"><a class="cap cut c-out" href="images/screens/outgoing-calls.png"><picture><source type="image/webp" srcset="images/screens/outgoing-calls.webp"><img loading="lazy" src="images/screens/outgoing-calls.png" width="1600" height="944" alt="Outgoing calls table with time, method, status, duration and URL; a selected POST request shows its JSON request and response"></picture><span class="vh">Open full size</span></a><figcaption>A selected POST, with its request and response below. The Node hook masks common secret headers and fields, but bodies can still contain sensitive data.</figcaption></figure>
+<div class="sub"><h3>And where does it point?</h3><p>A destination is a named set of values, such as local, test or production. The app reads the project’s configuration files and proposes them. It writes and builds nothing for a destination until you confirm.</p></div>
+<figure class="full"><a class="cap cut c-dest" href="images/screens/destinations.png"><picture><source type="image/webp" srcset="images/screens/destinations.webp"><img loading="lazy" src="images/screens/destinations.png" width="1600" height="912" alt="Destinations setup for storefront-api: a table of configuration keys with their file, environment, current value and role, ready to confirm"></picture><span class="vh">Open full size</span></a><figcaption>Every key it found, with the file it came from and the service it belongs to.</figcaption></figure>
+<dl class="pairs"><div><dt>Android devices and emulators</dt><dd>Build, install, open and stop apps on the one you choose, with logcat for that app.</dd></div><div><dt>Build artifacts</dt><dd>Find the WAR, JAR, APK, AAB or web bundle, and check where Java, Android and web builds point.</dd></div><div><dt>Scheduled tasks</dt><dd>Read Spring <code>@Scheduled</code> and NestJS <code>@Cron</code> handlers with a readable schedule.</dd></div><div><dt>AI usage</dt><dd>See how much of each supported agent account’s limits you have used and when they reset, with data from CodexBar.</dd></div></dl></section>
+</div></div>
+
+<section class="band" aria-labelledby="stacks-t"><div class="w"><h2 id="stacks-t">One window for a mixed stack</h2><p class="l">Node, Expo, React Native, Android, Spring Boot, Maven, Gradle, Mule 3, Django, FastAPI, Flask, Streamlit, Docker Compose, Laravel, Symfony, Rails, Go, Rust, .NET, Deno, Phoenix, Flutter, Swift packages, Hugo, Procfile and Makefile.</p><p>Look up the details in the <a href="reference.html">reference</a>. Need another stack? Write a recipe in plain JSON. The app asks you to review it before it runs any of its commands. <a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/recipes.md">Read the recipe guide</a>.</p></div></section>
+
+<section class="w two" id="guides" aria-labelledby="guides-t"><div><h2 id="guides-t">Read the guides</h2><p>A SwiftUI app with no Swift package dependencies and no telemetry code. MIT licensed.</p></div>
+<ul class="guides">
+<li><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/architecture.md"><b>Architecture</b><span>How the app is put together</span></a></li>
+<li><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/project-detection.md"><b>Project detection</b><span>What is recognized, and in which order</span></a></li>
+<li><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/recipes.md"><b>Recipe catalog</b><span>The 34 recipes and how to add one</span></a></li>
+<li><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/launcher-contract.md"><b>Launcher contract</b><span>Connect your repository’s own script</span></a></li>
+<li><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/diagnostics.md"><b>Command-line diagnostics</b><span>Flags that print what the app detects</span></a></li>
+<li><a href="https://github.com/LuisMr1997/centro-de-control/blob/main/docs/testing.md"><b>Testing</b><span>Run the test suite</span></a></li>
+</ul></section>
+
+<section class="w two" id="install" aria-labelledby="install-t"><div><h2 id="install-t">Try it on your own folders</h2><p>You need macOS 15 or later. Homebrew is not required, and setup can install language runtimes when a project asks for them.</p><a class="b d" href="https://github.com/LuisMr1997/centro-de-control/releases/latest">Download the latest release</a></div>
+<ol class="steps"><li><div><h3>Download and unzip</h3><p>Get the .zip from the latest GitHub release.</p></div></li><li><div><h3>Move the app to Applications</h3><p>Drag <strong>Centro de Control.app</strong> there.</p></div></li><li><div><h3>Open it once</h3><p>The app is not notarized by Apple, so macOS blocks it the first time. Close the warning.</p></div></li><li><div><h3>Allow it in System Settings</h3><p>Go to <strong>System Settings › Privacy &amp; Security</strong>, choose <strong>Open Anyway</strong> and confirm. On macOS 15, right-click › Open no longer skips this step.</p><p>Or clear the quarantine flag from a terminal:</p><div class="cmd"><code id="xattr">xattr -dr com.apple.quarantine "/Applications/Centro de Control.app"</code><button type="button" id="copy" hidden>Copy</button><span class="vh" role="status" id="copied"></span></div></div></li></ol></section>
+</main>
+<footer><div class="w"><p>© 2026 Luis Marín. <a href="https://github.com/LuisMr1997/centro-de-control/blob/main/LICENSE">MIT License</a></p><a href="index.html">Home</a><a href="reference.html">Reference</a><a href="https://github.com/LuisMr1997/centro-de-control">Source</a></div></footer>
+<script>
+// Mark the chapter being read
+const links = [...document.querySelectorAll('.rail a')];
+const chapters = links.map(link => document.querySelector(link.getAttribute('href')));
+function mark() {
+  let current = -1;
+  chapters.forEach((chapter, n) => { if (chapter.getBoundingClientRect().top < innerHeight * .4) current = n; });
+  links.forEach((link, n) => n === current ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current'));
+}
+addEventListener('scroll', mark, { passive: true });
+addEventListener('resize', mark);
+mark();
+
+const copy = document.getElementById('copy');
+if (navigator.clipboard) {
+  const status = document.getElementById('copied');
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    let result = 'Copied';
+    try {
+      await navigator.clipboard.writeText(document.getElementById('xattr').textContent);
+    } catch {
+      result = 'Not copied';
+    }
+    copy.textContent = result;
+    status.textContent = result;
+    setTimeout(() => { copy.textContent = 'Copy'; status.textContent = ''; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

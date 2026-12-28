@@ -7,3 +7,6 @@ build/
 # Internal planning notes and local agent registry (not published)
 odd/
 .atl/
+
+# Design directions for the landing page (gentle-design canvas), not published
+design/

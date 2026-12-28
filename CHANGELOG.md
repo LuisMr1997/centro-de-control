@@ -4,9 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Version 1.0 has not been released yet.
-
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-28
+
+First public release. Download it from [GitHub Releases](https://github.com/LuisMr1997/centro-de-control/releases/tag/v1.0.0).
 
 ### Added
 
