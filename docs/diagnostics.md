@@ -2,7 +2,7 @@
 
 The app binary accepts command-line flags that run a check, print the result and exit before any window exists. They read the same code as the UI, which makes them useful to understand a detection or to report a problem.
 
-Flags are handled in [`Diagnostics.swift`](../ERPControl/Diagnostics/Diagnostics.swift). The output is in Spanish and is not translated.
+Flags are handled in [`Diagnostics.swift`](../CentroDeControl/Diagnostics/Diagnostics.swift). The output is in Spanish and is not translated.
 
 ## Running the binary
 
@@ -72,7 +72,7 @@ These run project commands, so use them only with repositories you trust. `--set
 
 ## Launch flags for the UI
 
-These start the normal app and open a part of it, for tests and screenshots. Most are defined in [`LaunchHooks.swift`](../ERPControl/Diagnostics/LaunchHooks.swift); the rest are read by the view they open. Pass them with `open`:
+These start the normal app and open a part of it, for tests and screenshots. Most are defined in [`LaunchHooks.swift`](../CentroDeControl/Diagnostics/LaunchHooks.swift); the rest are read by the view they open. Pass them with `open`:
 
 ```bash
 open -a "Centro de Control" --args --show-palette react

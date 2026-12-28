@@ -1,7 +1,7 @@
 import Foundation
 
 /// `--tasks-scan <repo>`: the task provider chosen for a real repo and what it lists (read-only; ERP only reads
-/// `tareas-json`). The parsing and scanner rules are covered by `ERPControlTests` (Tasks suites).
+/// `tareas-json`). The parsing and scanner rules are covered by `CentroDeControlTests` (Tasks suites).
 nonisolated enum TasksDiagnostics {
     /// `--tasks-scan <repo>`: provider chosen for a real repo and its task count. ERP only reads `tareas-json`.
     static func scan(_ path: String) -> Int32 {

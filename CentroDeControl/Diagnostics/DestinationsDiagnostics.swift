@@ -2,7 +2,7 @@ import Foundation
 
 /// `--destinos-scan <repo>` and `--installed-scan <repo>`: what the destinations of a real repo look like on this
 /// Mac (read-only: nothing is saved, nothing is built, nothing is installed). The pure rules are covered by the
-/// `ERPControlTests` destination suites.
+/// `CentroDeControlTests` destination suites.
 nonisolated enum DestinationsDiagnostics {
     // MARK: Real repo (read-only)
 

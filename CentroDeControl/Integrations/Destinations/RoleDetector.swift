@@ -6,7 +6,7 @@ nonisolated struct DetectionHints: Sendable {
 }
 
 /// Binds config keys to roles (S28): by VALUE first (URL context root, launcher port, jdbc:, booleans), by key
-/// NAME second, through Spring `${…}` placeholders / Maven properties third. Pure: covered by the `ERPControlTests` destination suites.
+/// NAME second, through Spring `${…}` placeholders / Maven properties third. Pure: covered by the `CentroDeControlTests` destination suites.
 nonisolated enum RoleDetector {
     struct Guess: Hashable, Sendable {
         let role: DestinationRole

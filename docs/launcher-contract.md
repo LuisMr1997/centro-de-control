@@ -11,7 +11,7 @@ A third section describes the [log of outgoing HTTP calls](#outgoing-http-calls)
 
 ## Multi-service launcher
 
-Implemented in [`ServiceLauncher.swift`](../ERPControl/Integrations/Launchers/ServiceLauncher.swift) and [`LauncherCatalogLoader.swift`](../ERPControl/Integrations/Launchers/LauncherCatalogLoader.swift).
+Implemented in [`ServiceLauncher.swift`](../CentroDeControl/Integrations/Launchers/ServiceLauncher.swift) and [`LauncherCatalogLoader.swift`](../CentroDeControl/Integrations/Launchers/LauncherCatalogLoader.swift).
 
 ### Requirements
 
@@ -162,7 +162,7 @@ To see how the app reads your script, run [`--readiness-scan`](diagnostics.md#sc
 
 A repository with `docs_lm/levantar-local.sh` gets a dedicated panel: services with their state, memory, debug port and error count, dependencies, request logs, scheduled tasks and builds per destination. The file can be a symbolic link, so two repositories can share one launcher.
 
-The client is in [`Integrations/ERP/`](../ERPControl/Integrations/ERP) and [`ERPDestinationLauncher.swift`](../ERPControl/Integrations/Destinations/ERPDestinationLauncher.swift). Its limits come from the stack it was written for:
+The client is in [`Integrations/ERP/`](../CentroDeControl/Integrations/ERP) and [`ERPDestinationLauncher.swift`](../CentroDeControl/Integrations/Destinations/ERPDestinationLauncher.swift). Its limits come from the stack it was written for:
 
 - The app knows five [service roles](#service-roles): backend, notifications, front end, scheduled jobs and mobile backend. The names, ports and context paths come from `json`; none is fixed in the app.
 - Two repositories can share the launcher. The one that holds the real file is the main one and shows every service except the mobile backend. The one where `docs_lm/levantar-local.sh` is a symbolic link shows only the mobile backend. The folder names do not matter.
@@ -359,7 +359,7 @@ Each entry is a manifest as above. If the command gives no valid answer, the app
 
 ### Scheduled tasks
 
-`tareas-json` lists the tasks. Each one needs `id` and `active`; `fqn`, `schedule`, `cron`, `fixedRate`, `fixedDelay`, `key`, `scheduled` and `lastRun` are optional. `tareas-set` takes `todas` (all), `ninguna` (none) or a comma-separated list of ids. `tareas-ejecutar <id>` runs one task now. A non-zero exit code is shown as an error, with the last line of the output. See [`ERPTaskProvider.swift`](../ERPControl/Integrations/Tasks/ERPTaskProvider.swift).
+`tareas-json` lists the tasks. Each one needs `id` and `active`; `fqn`, `schedule`, `cron`, `fixedRate`, `fixedDelay`, `key`, `scheduled` and `lastRun` are optional. `tareas-set` takes `todas` (all), `ninguna` (none) or a comma-separated list of ids. `tareas-ejecutar <id>` runs one task now. A non-zero exit code is shown as an error, with the last line of the output. See [`ERPTaskProvider.swift`](../CentroDeControl/Integrations/Tasks/ERPTaskProvider.swift).
 
 ### Android devices: `pocket`
 
@@ -367,7 +367,7 @@ When the service with the `mobile` role is up and a connected device has no `adb
 
 ## Outgoing HTTP calls
 
-The "Salientes" tab shows the HTTP calls a service makes. The app reads them from a JSONL file: one JSON object per line, appended when the call ends. The format is decoded in [`Outbound.swift`](../ERPControl/Logs/Outbound.swift).
+The "Salientes" tab shows the HTTP calls a service makes. The app reads them from a JSONL file: one JSON object per line, appended when the call ends. The format is decoded in [`Outbound.swift`](../CentroDeControl/Logs/Outbound.swift).
 
 | Key | Type | Meaning |
 | --- | --- | --- |
@@ -392,7 +392,7 @@ Lines that do not start with `{` or lack a required key are skipped. A call with
 
 There are three sources:
 
-- **Node web apps.** The app loads [`outbound-hook.cjs`](../ERPControl/Resources/outbound-hook.cjs) through `NODE_OPTIONS=--require`, and passes the file in `ERPCONTROL_OUTBOUND_LOG`. The hook records `http`, `https` and `fetch`.
+- **Node web apps.** The app loads [`outbound-hook.cjs`](../CentroDeControl/Resources/outbound-hook.cjs) through `NODE_OPTIONS=--require`, and passes the file in `ERPCONTROL_OUTBOUND_LOG`. The hook records `http`, `https` and `fetch`.
 - **Android apps.** The records are rebuilt from the logcat lines of OkHttp's `HttpLoggingInterceptor`.
 - **Full-stack launcher services.** The launcher writes the file named in `outboundLog`.
 

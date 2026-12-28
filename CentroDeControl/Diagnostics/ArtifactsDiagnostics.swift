@@ -1,7 +1,7 @@
 import Foundation
 
 /// `--artifacts-scan <repo>`: artifacts of a real repo, their facts and classified endpoints; ERP repos also get the
-/// per-service war report (read-only). The pure rules are covered by `ERPControlTests` (Artifacts suites).
+/// per-service war report (read-only). The pure rules are covered by `CentroDeControlTests` (Artifacts suites).
 nonisolated enum ArtifactsDiagnostics {
     /// Real repo, read-only: artifacts, facts and classified endpoints; ERP repos also get the per-service report.
     @MainActor static func scan(_ path: String) -> Int32 {

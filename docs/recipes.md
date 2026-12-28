@@ -1,6 +1,6 @@
 # Recipes
 
-A recipe is a JSON object that says how to recognise a kind of project, which language version it needs, how to install its dependencies and how to run it in development mode. The app bundles 34 of them in [`ERPControl/Resources/recipes.json`](../ERPControl/Resources/recipes.json), and you can [add your own](#user-recipes).
+A recipe is a JSON object that says how to recognise a kind of project, which language version it needs, how to install its dependencies and how to run it in development mode. The app bundles 34 of them in [`CentroDeControl/Resources/recipes.json`](../CentroDeControl/Resources/recipes.json), and you can [add your own](#user-recipes).
 
 Node, Expo, React Native, native Android and Docker Compose projects do not use recipes. They have their own rules, which are [checked first](project-detection.md#scan-order).
 
@@ -12,7 +12,7 @@ In subfolders of a repository only recipes with priority 30 or higher apply.
 
 ## Conditions
 
-Several fields use the same small condition syntax, implemented in [`RecipeEngine`](../ERPControl/Discovery/Recipes/RecipeEngine.swift):
+Several fields use the same small condition syntax, implemented in [`RecipeEngine`](../CentroDeControl/Discovery/Recipes/RecipeEngine.swift):
 
 | Form | Meaning |
 | --- | --- |
@@ -25,7 +25,7 @@ A `when` list holds when **all** its entries hold. An empty or missing `when` al
 
 ## Fields
 
-Defined in [`Recipe.swift`](../ERPControl/Discovery/Recipes/Recipe.swift). `id`, `name`, `language`, `detect` and `run` are required; everything else is optional.
+Defined in [`Recipe.swift`](../CentroDeControl/Discovery/Recipes/Recipe.swift). `id`, `name`, `language`, `detect` and `run` are required; everything else is optional.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ The version is chosen in this order: `versionFrom`, `pinned`, whatever is instal
 | `files` | array of globs | Extra config files where service addresses are looked up. |
 | `keys` | object | Forces a key to a role: `{ "API_URL": "apiBase" }`. |
 
-Roles are `backend`, `notifications`, `database`, `production`, `apiBase`, `devServer`, `frontend` and `service` ([`Destination.swift`](../ERPControl/Domain/Destination.swift)). No bundled recipe uses this field.
+Roles are `backend`, `notifications`, `database`, `production`, `apiBase`, `devServer`, `frontend` and `service` ([`Destination.swift`](../CentroDeControl/Domain/Destination.swift)). No bundled recipe uses this field.
 
 ## Bundled recipes
 
@@ -224,7 +224,7 @@ A recipe runs commands on your Mac, so one that did not come with the app must b
 - "Levantar" (start) shows a dialog with the file it comes from, its `installedCheck` and its `run` commands. Anything still to be installed is then shown in the setup modal.
 - The setup modal shows an orange banner and the commands of every step. Its button stays disabled until you tick "Revisé los comandos y confío en esta receta".
 
-The answer is stored with a SHA-256 fingerprint of the recipe's content ([`Recipe+Trust.swift`](../ERPControl/Discovery/Recipes/Recipe+Trust.swift)). If the file changes in any field, you are asked again once the catalog is reloaded.
+The answer is stored with a SHA-256 fingerprint of the recipe's content ([`Recipe+Trust.swift`](../CentroDeControl/Discovery/Recipes/Recipe+Trust.swift)). If the file changes in any field, you are asked again once the catalog is reloaded.
 
 Before the review:
 

@@ -1,4 +1,4 @@
-// Exercise for ERPControl/Resources/outbound-hook.cjs (S45 b). Driven by tools/outbound-hook/run-tests.sh:
+// Exercise for CentroDeControl/Resources/outbound-hook.cjs (S45 b). Driven by tools/outbound-hook/run-tests.sh:
 //   ERPCONTROL_OUTBOUND_LOG=<dir>/salientes.jsonl NODE_OPTIONS="--require <hook>" node hooktest.js <results.json>
 // Makes one call of each kind against a local server on 127.0.0.1:38990 (plus https://example.com/) and writes what
 // the APP itself read to <results.json>, so the checker can prove the hook changed nothing app-side and that the

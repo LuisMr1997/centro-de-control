@@ -1,4 +1,4 @@
-// Generates the app icon (all macOS sizes) into ERPControl/Resources/Assets.xcassets/AppIcon.appiconset.
+// Generates the app icon (all macOS sizes) into CentroDeControl/Resources/Assets.xcassets/AppIcon.appiconset.
 // Run: swift tools/make-icon.swift
 import AppKit
 
@@ -67,7 +67,7 @@ func draw(_ px: Int) -> Data {
 }
 
 let dir = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-    .appendingPathComponent("ERPControl/Resources/Assets.xcassets/AppIcon.appiconset")
+    .appendingPathComponent("CentroDeControl/Resources/Assets.xcassets/AppIcon.appiconset")
 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 var images: [[String: String]] = []
 for base in [16, 32, 128, 256, 512] {

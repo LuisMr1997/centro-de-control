@@ -1,20 +1,20 @@
 // !$*UTF8*$!
 // macOS SwiftUI app project (objectVersion 77, file-system-synchronized groups).
-// App sources live in ./ERPControl/, Swift Testing unit tests (hosted by the app) in ./ERPControlTests/.
+// App sources live in ./CentroDeControl/, Swift Testing unit tests (hosted by the app) in ./CentroDeControlTests/.
 {
 	archiveVersion = 1;
 	classes = {
 	};
 	objectVersion = 77;
 	objects = {
-		A10000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ERPControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; path = ERPControl; sourceTree = "<group>"; };
-		A10000000000000000000010 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ERPControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000011 = {isa = PBXFileSystemSynchronizedRootGroup; path = ERPControlTests; sourceTree = "<group>"; };
+		A10000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CentroDeControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; path = CentroDeControl; sourceTree = "<group>"; };
+		A10000000000000000000010 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CentroDeControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000011 = {isa = PBXFileSystemSynchronizedRootGroup; path = CentroDeControlTests; sourceTree = "<group>"; };
 		A10000000000000000000012 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000013 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000014 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		A10000000000000000000019 = {isa = PBXContainerItemProxy; containerPortal = A1000000000000000000000A; proxyType = 1; remoteGlobalIDString = A10000000000000000000006; remoteInfo = ERPControl; };
+		A10000000000000000000019 = {isa = PBXContainerItemProxy; containerPortal = A1000000000000000000000A; proxyType = 1; remoteGlobalIDString = A10000000000000000000006; remoteInfo = CentroDeControl; };
 		A1000000000000000000001A = {isa = PBXTargetDependency; target = A10000000000000000000006; targetProxy = A10000000000000000000019; };
 		A10000000000000000000003 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000004 = {isa = PBXGroup; children = (A10000000000000000000002, A10000000000000000000011, A10000000000000000000005); sourceTree = "<group>"; };
@@ -26,8 +26,8 @@
 			buildRules = ();
 			dependencies = ();
 			fileSystemSynchronizedGroups = (A10000000000000000000002);
-			name = ERPControl;
-			productName = ERPControl;
+			name = CentroDeControl;
+			productName = CentroDeControl;
 			productReference = A10000000000000000000001;
 			productType = "com.apple.product-type.application";
 		};
@@ -38,8 +38,8 @@
 			buildRules = ();
 			dependencies = (A1000000000000000000001A);
 			fileSystemSynchronizedGroups = (A10000000000000000000011);
-			name = ERPControlTests;
-			productName = ERPControlTests;
+			name = CentroDeControlTests;
+			productName = CentroDeControlTests;
 			productReference = A10000000000000000000010;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};

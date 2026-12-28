@@ -2,9 +2,9 @@ import Foundation
 
 /// Developer harness run from launch arguments, before any UI exists; each entry prints and exits.
 /// Only diagnostics that read this Mac, real repos or drive the UI live here; pure rules are unit tests in
-/// `ERPControlTests` (`xcodebuild test -scheme ERPControl`). Never localized: logs and diagnostics stay as they are.
+/// `CentroDeControlTests` (`xcodebuild test -scheme CentroDeControl`). Never localized: logs and diagnostics stay as they are.
 enum Diagnostics {
-    /// Pure checks moved to `ERPControlTests` (S41). Still recognized so an old command line exits with a hint
+    /// Pure checks moved to `CentroDeControlTests` (S41). Still recognized so an old command line exits with a hint
     /// instead of falling through and opening the window.
     private static let retired = ["--destinos-check", "--palette-check", "--artifacts-check", "--state-check", "--links-check",
                                   "--setup-check", "--tasks-check", "--notice-check", "--recipes-check", "--node-check",
@@ -13,7 +13,7 @@ enum Diagnostics {
     static func runIfRequested() {
         let a = CommandLine.arguments
         if let flag = a.first(where: retired.contains) {
-            print("\(flag) ya no existe: sus casos son pruebas de ERPControlTests (xcodebuild test -scheme ERPControl)")
+            print("\(flag) ya no existe: sus casos son pruebas de CentroDeControlTests (xcodebuild test -scheme CentroDeControl)")
             exit(2)
         }
         if let file = value(after: "--render-check") { exit(RenderCheck.run(file)) }

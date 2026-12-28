@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000006"
                BuildableName = "Centro de Control.app"
-               BlueprintName = "ERPControl"
-               ReferencedContainer = "container:ERPControl.xcodeproj">
+               BlueprintName = "CentroDeControl"
+               ReferencedContainer = "container:CentroDeControl.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000015"
-               BuildableName = "ERPControlTests.xctest"
-               BlueprintName = "ERPControlTests"
-               ReferencedContainer = "container:ERPControl.xcodeproj">
+               BuildableName = "CentroDeControlTests.xctest"
+               BlueprintName = "CentroDeControlTests"
+               ReferencedContainer = "container:CentroDeControl.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -57,8 +57,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000006"
             BuildableName = "Centro de Control.app"
-            BlueprintName = "ERPControl"
-            ReferencedContainer = "container:ERPControl.xcodeproj">
+            BlueprintName = "CentroDeControl"
+            ReferencedContainer = "container:CentroDeControl.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -74,8 +74,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000006"
             BuildableName = "Centro de Control.app"
-            BlueprintName = "ERPControl"
-            ReferencedContainer = "container:ERPControl.xcodeproj">
+            BlueprintName = "CentroDeControl"
+            ReferencedContainer = "container:CentroDeControl.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

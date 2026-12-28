@@ -9,11 +9,11 @@ An environment is a folder that groups related projects. Two settings define the
 - **Home folder.** Every folder inside it is an environment. On a new installation it is detected: among the usual code folders of your home (`Developer`, `Projects`, `Code`, `src`, `Documents/GitHub`…), the one with the most Git repositories. If none of them has any, it is `~/Developer`; the folder is created when you add your first environment from the app.
 - **Extra folders.** Each one is an environment as a whole. There are none by default.
 
-The result is stored on the first launch, so it never changes on its own. An installation that already had data keeps the folders it was using, through a one-time migration ([`EnvironmentSettings`](../ERPControl/Workspace/EnvironmentSettings.swift)).
+The result is stored on the first launch, so it never changes on its own. An installation that already had data keeps the folders it was using, through a one-time migration ([`EnvironmentSettings`](../CentroDeControl/Workspace/EnvironmentSettings.swift)).
 
-"Detectar" (detect) repeats the detection ([`MachinePaths.detectProjectsHome`](../ERPControl/Discovery/MachinePaths.swift)) and clears the extra folders. Nothing is saved until you press "Guardar y buscar" (save and search).
+"Detectar" (detect) repeats the detection ([`MachinePaths.detectProjectsHome`](../CentroDeControl/Discovery/MachinePaths.swift)) and clears the extra folders. Nothing is saved until you press "Guardar y buscar" (save and search).
 
-Rules, from [`ProjectScanner`](../ERPControl/Discovery/ProjectScanner.swift):
+Rules, from [`ProjectScanner`](../CentroDeControl/Discovery/ProjectScanner.swift):
 
 - Hidden folders, symbolic links, folders ending in `-worktrees` and build or dependency folders (`node_modules`, `build`, `dist`, `target`, `Pods`, `DerivedData`, `vendor`, `venv`, `Library`) are skipped.
 - An environment that is itself a repository counts as one project.
@@ -51,13 +51,13 @@ The package manager of a web app comes from `packageManager` in `package.json`, 
 
 ### Apps inside a multi-module build
 
-[`NestedApps`](../ERPControl/Discovery/NestedApps.swift) adds the Spring Boot apps of a Maven or Gradle build as extra run options. It follows only the modules the build declares (`<module>` in `pom.xml`, `include` in `settings.gradle(.kts)`), up to four levels. A module counts as an app when it applies the Spring Boot plugin or has a `@SpringBootApplication` class.
+[`NestedApps`](../CentroDeControl/Discovery/NestedApps.swift) adds the Spring Boot apps of a Maven or Gradle build as extra run options. It follows only the modules the build declares (`<module>` in `pom.xml`, `include` in `settings.gradle(.kts)`), up to four levels. A module counts as an app when it applies the Spring Boot plugin or has a `@SpringBootApplication` class.
 
-Nothing is added in a repo with a full-stack launcher, and a module named in the repo's start script is left to that script. The build runs from the reactor or settings root, with its wrapper when there is one ([`JVMBuild`](../ERPControl/Discovery/JVMBuild.swift)).
+Nothing is added in a repo with a full-stack launcher, and a module named in the repo's start script is left to that script. The build runs from the reactor or settings root, with its wrapper when there is one ([`JVMBuild`](../CentroDeControl/Discovery/JVMBuild.swift)).
 
 ## Technology badge
 
-[`TechDetector`](../ERPControl/Discovery/TechDetector.swift) describes the project with the run option that says most about it, in this order: full-stack launcher, web, mobile, recipe with priority 30 or more, Compose, start script, other recipes. A repo whose root is started with Compose or a script still shows its stack when a recipe with priority 30 or more matches the root.
+[`TechDetector`](../CentroDeControl/Discovery/TechDetector.swift) describes the project with the run option that says most about it, in this order: full-stack launcher, web, mobile, recipe with priority 30 or more, Compose, start script, other recipes. A repo whose root is started with Compose or a script still shows its stack when a recipe with priority 30 or more matches the root.
 
 For web apps, the `dev`, `start` and `serve` scripts are read first: `react-scripts`, `next`, `ng`, `nest`, `nuxt` or `astro` in them decide the badge. Otherwise it is the first known dependency, from Next.js, Nuxt and NestJS down to Express, Fastify and Vite. The fallback is Node.js. In a monorepo whose root has no framework, the badge comes from one of its apps, front-end frameworks first.
 
@@ -65,7 +65,7 @@ Recipes bring their own badge text and colour.
 
 ## Node version
 
-Each web project runs with its own Node, chosen for that process only. [`NodeVersion`](../ERPControl/Discovery/NodeVersion.swift) uses the first source that answers:
+Each web project runs with its own Node, chosen for that process only. [`NodeVersion`](../CentroDeControl/Discovery/NodeVersion.swift) uses the first source that answers:
 
 1. `.nvmrc`, then `.node-version`.
 2. `volta.node` in `package.json`.
@@ -74,11 +74,11 @@ Each web project runs with its own Node, chosen for that process only. [`NodeVer
 5. Node 16 when `react-scripts` or `webpack` is older than version 5, because they fail on Node 17 and later.
 6. The default Node.
 
-[`NodeMachine`](../ERPControl/Discovery/NodeMachine.swift) knows the versions installed with nvm, Volta, fnm, mise and asdf, plus the `node` binaries on `PATH` and in Homebrew that really run. A matching nvm version is used first, then any other install that fits.
+[`NodeMachine`](../CentroDeControl/Discovery/NodeMachine.swift) knows the versions installed with nvm, Volta, fnm, mise and asdf, plus the `node` binaries on `PATH` and in Homebrew that really run. A matching nvm version is used first, then any other install that fits.
 
 ## Readiness gate
 
-Before a launch from a project's panel, the app checks that the project can run. If something is missing, the setup modal ("Preparar") opens with the steps, and your launch runs as its last step. The rules are in [`SetupPlanner+Readiness.swift`](../ERPControl/Setup/SetupPlanner+Readiness.swift):
+Before a launch from a project's panel, the app checks that the project can run. If something is missing, the setup modal ("Preparar") opens with the steps, and your launch runs as its last step. The rules are in [`SetupPlanner+Readiness.swift`](../CentroDeControl/Setup/SetupPlanner+Readiness.swift):
 
 | Missing | Stops the launch? |
 | --- | --- |
@@ -96,7 +96,7 @@ Env templates are files such as `.env.example`, `.env.sample`, `.env.template` o
 
 ## New projects
 
-The folders are scanned again every 20 seconds. When a repository appears that was not known, has something to run and has finished cloning (`.git/index` exists), the setup modal opens by itself. The first scan only records what is already there ([`Workspace+Setup.swift`](../ERPControl/Workspace/Workspace+Setup.swift)).
+The folders are scanned again every 20 seconds. When a repository appears that was not known, has something to run and has finished cloning (`.git/index` exists), the setup modal opens by itself. The first scan only records what is already there ([`Workspace+Setup.swift`](../CentroDeControl/Workspace/Workspace+Setup.swift)).
 
 The modal lists what is installed and what is missing, shows the exact commands, and has one button, "Instalar y levantar" (install and start). It stops at the first failure and "Reintentar" (retry) continues from there. Post-install steps are optional: a failure is marked and the rest goes on. You can open the modal at any time with the wand button of the project.
 

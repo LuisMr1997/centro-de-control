@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Entry point. Under `xcodebuild test` the app is only the host of `ERPControlTests`: it starts no scene, no
+/// Entry point. Under `xcodebuild test` the app is only the host of `CentroDeControlTests`: it starts no scene, no
 /// poller and no window (the user works on this Mac while tests run), and stays out of the Dock.
 @main
 enum AppMain {

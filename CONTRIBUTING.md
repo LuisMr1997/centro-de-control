@@ -17,21 +17,21 @@ You need macOS 15.0 or later and Xcode 26 or later. There are no package depende
 A fresh clone cannot sign with the project's `ERPControl Local` identity. Follow [Choose a signing identity](README.md#2-choose-a-signing-identity) first, then:
 
 ```bash
-xcodebuild -scheme ERPControl build
+xcodebuild -scheme CentroDeControl build
 ```
 
 If you switch the project to **Sign to Run Locally**, do not commit that change.
 
-Xcode picks up new files in the `ERPControl` and `ERPControlTests` folders automatically. You do not need to edit the project to add them.
+Xcode picks up new files in the `CentroDeControl` and `CentroDeControlTests` folders automatically. You do not need to edit the project to add them.
 
 [docs/architecture.md](docs/architecture.md) explains how the code is organized.
 
 ## Test
 
-Tests use [Swift Testing](https://developer.apple.com/documentation/testing) and live in `ERPControlTests`:
+Tests use [Swift Testing](https://developer.apple.com/documentation/testing) and live in `CentroDeControlTests`:
 
 ```bash
-xcodebuild -scheme ERPControl test
+xcodebuild -scheme CentroDeControl test
 ```
 
 **Write the test first.** For every behavior change:
@@ -44,20 +44,20 @@ Keep rules in pure functions so they can be tested without the UI, a device or t
 
 ## Add or change a recipe
 
-Bundled recipes live in `ERPControl/Resources/recipes.json`. The format is described in [docs/recipes.md](docs/recipes.md).
+Bundled recipes live in `CentroDeControl/Resources/recipes.json`. The format is described in [docs/recipes.md](docs/recipes.md).
 
 1. Try the recipe first as a `.json` file in `~/Library/Application Support/Centro de Control/recipes`, then use **Settings › Project Recipes › Reload and Search**.
 2. Give it a unique `id`, precise `detect` rules and a `priority` that does not hide a more specific recipe.
 3. Use the command that starts the project in development mode.
 4. Do not assume Homebrew. Prefer the project's own wrapper, or a runtime installed with mise.
-5. Move it to `recipes.json` and add tests in `ERPControlTests/Discovery/RecipesTests.swift`.
+5. Move it to `recipes.json` and add tests in `CentroDeControlTests/Discovery/RecipesTests.swift`.
 6. Check it against a real project with `--readiness-scan <repo>`, described in [docs/diagnostics.md](docs/diagnostics.md).
 7. Update the catalog in `docs/recipes.md`.
 
 ## Interface text
 
 - Write source strings in **Spanish**. It is the development language.
-- Add the **English** translation in `ERPControl/Resources/Localizable.xcstrings` in the same pull request.
+- Add the **English** translation in `CentroDeControl/Resources/Localizable.xcstrings` in the same pull request.
 - Use neutral Spanish with the *tú* form.
 - Outside SwiftUI text, use `String(localized:)`.
 - Command-line diagnostics are not localized.
@@ -93,7 +93,7 @@ Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build` and 
 
 - [ ] The change has one clear purpose, and the description explains why it is needed.
 - [ ] Tests were written first, or the description explains why that does not apply.
-- [ ] `xcodebuild -scheme ERPControl test` passes.
+- [ ] `xcodebuild -scheme CentroDeControl test` passes.
 - [ ] New interface text has its Spanish source and English translation.
 - [ ] Documentation and `CHANGELOG.md` (under `[Unreleased]`) are updated when users will notice the change.
 - [ ] Interface changes include screenshots without private data.

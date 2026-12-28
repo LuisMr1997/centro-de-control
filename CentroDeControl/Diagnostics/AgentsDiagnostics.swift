@@ -1,6 +1,6 @@
 import Foundation
 
-/// Machine reads that used to close `--agents-check` / `--quota-check` (the pure cases live in `ERPControlTests`):
+/// Machine reads that used to close `--agents-check` / `--quota-check` (the pure cases live in `CentroDeControlTests`):
 /// - `--agents-scan`: the agent CLIs and profiles detected on this Mac.
 /// - `--quota-scan`: the live usage of every account of those agents, through CodexBar (network).
 nonisolated enum AgentsDiagnostics {

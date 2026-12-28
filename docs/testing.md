@@ -11,7 +11,7 @@ There are three kinds of checks:
 ## Unit tests
 
 ```bash
-xcodebuild -scheme ERPControl -derivedDataPath /tmp/erpcontrol-build test
+xcodebuild -scheme CentroDeControl -derivedDataPath /tmp/centrodecontrol-build test
 ```
 
 Any folder works for `-derivedDataPath`. Keep it outside the repository or use `build/` or `DerivedData/`, which Git ignores. A fresh clone must choose a signing identity first; the [project README](../README.md) explains how.
@@ -19,29 +19,29 @@ Any folder works for `-derivedDataPath`. Keep it outside the repository or use `
 To run part of the suite:
 
 ```bash
-xcodebuild -scheme ERPControl -derivedDataPath /tmp/erpcontrol-build test \
-  -only-testing:ERPControlTests/ServiceLauncherTests
+xcodebuild -scheme CentroDeControl -derivedDataPath /tmp/centrodecontrol-build test \
+  -only-testing:CentroDeControlTests/ServiceLauncherTests
 ```
 
-The tests use [Swift Testing](https://developer.apple.com/documentation/testing) (`@Test`, `#expect`) and live in [`ERPControlTests/`](../ERPControlTests), in folders that follow the source tree:
+The tests use [Swift Testing](https://developer.apple.com/documentation/testing) (`@Test`, `#expect`) and live in [`CentroDeControlTests/`](../CentroDeControlTests), in folders that follow the source tree:
 
 | Folder | Tests |
 | --- | --- |
-| [`Destinations/`](../ERPControlTests/Destinations) | Role, service and environment detection, proposals, storage, verification, Android builds, launcher contract, rules learned from the corpus |
-| [`Discovery/`](../ERPControlTests/Discovery) | Recipes, user recipes and their trust review, nested apps, Node versions |
-| [`Features/`](../ERPControlTests/Features) | Command palette, example texts shown in the UI |
-| [`Integrations/`](../ERPControlTests/Integrations) | Launchers, artifacts, scheduled tasks, Mule, emulator choice, agents, quotas, terminals |
-| [`Logs/`](../ERPControlTests/Logs) | Blocking rules, links, outgoing calls, folding of stack traces |
-| [`Processes/`](../ERPControlTests/Processes) | State of processes, how a run ended |
-| [`Setup/`](../ERPControlTests/Setup) | Setup plan, readiness gate, env templates |
-| [`Workspace/`](../ERPControlTests/Workspace) | Environment folders of new and existing installs |
-| [`Support/`](../ERPControlTests/Support) | Shared helpers |
+| [`Destinations/`](../CentroDeControlTests/Destinations) | Role, service and environment detection, proposals, storage, verification, Android builds, launcher contract, rules learned from the corpus |
+| [`Discovery/`](../CentroDeControlTests/Discovery) | Recipes, user recipes and their trust review, nested apps, Node versions |
+| [`Features/`](../CentroDeControlTests/Features) | Command palette, example texts shown in the UI |
+| [`Integrations/`](../CentroDeControlTests/Integrations) | Launchers, artifacts, scheduled tasks, Mule, emulator choice, agents, quotas, terminals |
+| [`Logs/`](../CentroDeControlTests/Logs) | Blocking rules, links, outgoing calls, folding of stack traces |
+| [`Processes/`](../CentroDeControlTests/Processes) | State of processes, how a run ended |
+| [`Setup/`](../CentroDeControlTests/Setup) | Setup plan, readiness gate, env templates |
+| [`Workspace/`](../CentroDeControlTests/Workspace) | Environment folders of new and existing installs |
+| [`Support/`](../CentroDeControlTests/Support) | Shared helpers |
 
 ### The app as a test host
 
-The tests are hosted by the app itself. [`AppMain.swift`](../ERPControl/App/AppMain.swift) detects the test runner and starts an empty app: no window, no Dock icon, no menu bar item and no polling.
+The tests are hosted by the app itself. [`AppMain.swift`](../CentroDeControl/App/AppMain.swift) detects the test runner and starts an empty app: no window, no Dock icon, no menu bar item and no polling.
 
-The host uses the app's real `UserDefaults` domain. A test that needs a stored setting must save the previous value and restore it, as `UserRecipeTests` does in [`RecipesTests.swift`](../ERPControlTests/Discovery/RecipesTests.swift).
+The host uses the app's real `UserDefaults` domain. A test that needs a stored setting must save the previous value and restore it, as `UserRecipeTests` does in [`RecipesTests.swift`](../CentroDeControlTests/Discovery/RecipesTests.swift).
 
 ### Tests that depend on the Mac
 
@@ -51,7 +51,7 @@ The Keychain test is off by default because macOS may ask for permission. It wri
 
 ```bash
 TEST_RUNNER_ERPCONTROL_KEYCHAIN_TESTS=1 \
-  xcodebuild -scheme ERPControl -derivedDataPath /tmp/erpcontrol-build test
+  xcodebuild -scheme CentroDeControl -derivedDataPath /tmp/centrodecontrol-build test
 ```
 
 `xcodebuild` removes the `TEST_RUNNER_` prefix and passes the rest to the tests.
@@ -59,7 +59,7 @@ TEST_RUNNER_ERPCONTROL_KEYCHAIN_TESTS=1 \
 ### Writing a test
 
 - Test the pure type, not the view: most rules are `nonisolated` functions that take plain values.
-- For files, use `ScratchFolder` from [`Support/`](../ERPControlTests/Support/ScratchFolder.swift). It creates a temporary folder and removes it at the end.
+- For files, use `ScratchFolder` from [`Support/`](../CentroDeControlTests/Support/ScratchFolder.swift). It creates a temporary folder and removes it at the end.
 - Import the app with `@testable import Centro_de_Control`.
 - Use neutral data in fixtures: `example.com`, `*.example.internal`, users such as `alice`. No real hosts, names or credentials.
 
@@ -71,7 +71,7 @@ New files are picked up on their own; the Xcode project does not list them one b
 bash tools/outbound-hook/run-tests.sh
 ```
 
-[`run-tests.sh`](../tools/outbound-hook/run-tests.sh) checks that [`outbound-hook.cjs`](../ERPControl/Resources/outbound-hook.cjs) records every call and does not change what the application sees. It runs [`hooktest.js`](../tools/outbound-hook/hooktest.js) with and without the hook and compares both results. It also covers an ES module project and checks that the hook does nothing when `ERPCONTROL_OUTBOUND_LOG` is not set.
+[`run-tests.sh`](../tools/outbound-hook/run-tests.sh) checks that [`outbound-hook.cjs`](../CentroDeControl/Resources/outbound-hook.cjs) records every call and does not change what the application sees. It runs [`hooktest.js`](../tools/outbound-hook/hooktest.js) with and without the hook and compares both results. It also covers an ES module project and checks that the hook does nothing when `ERPCONTROL_OUTBOUND_LOG` is not set.
 
 It uses Node 16.16.0, 22.15.0 and 24, and skips the ones that are not installed in nvm. It also needs:
 
@@ -84,10 +84,10 @@ Run it after any change to the hook. The hook is loaded into every Node web app 
 
 ## Detection corpus
 
-Destination detection reads the config files of a project and decides which keys belong to which service. The corpus measures it against 27 public repositories, each pinned to a commit, with the expected result written by a person who read the files. The list is in [`corpus.json`](../ERPControl/Diagnostics/Corpus/corpus.json).
+Destination detection reads the config files of a project and decides which keys belong to which service. The corpus measures it against 27 public repositories, each pinned to a commit, with the expected result written by a person who read the files. The list is in [`corpus.json`](../CentroDeControl/Diagnostics/Corpus/corpus.json).
 
 ```bash
-APP="/tmp/erpcontrol-build/Build/Products/Debug/Centro de Control.app/Contents/MacOS/Centro de Control"
+APP="/tmp/centrodecontrol-build/Build/Products/Debug/Centro de Control.app/Contents/MacOS/Centro de Control"
 "$APP" --corpus-check
 ```
 
@@ -103,4 +103,4 @@ The repositories are downloaded to `~/Library/Caches/com.luismarin.ERPControl/co
 
 The output has one `PASS` or `FAIL` line per repository with its differences (`MISS` if it could not be downloaded), a table per stack and a final `RESULT n/N PASS`. The exit code is 0 only when all of them pass.
 
-Run it before and after a change in [`Integrations/Destinations/`](../ERPControl/Integrations/Destinations), and compare. The [corpus README](../ERPControl/Diagnostics/Corpus/README.md) (in Spanish) explains how to add a repository and write its expectations. When the corpus reveals a bug, add a unit test with a small fixture, as [`CorpusRulesTests.swift`](../ERPControlTests/Destinations/CorpusRulesTests.swift) does.
+Run it before and after a change in [`Integrations/Destinations/`](../CentroDeControl/Integrations/Destinations), and compare. The [corpus README](../CentroDeControl/Diagnostics/Corpus/README.md) (in Spanish) explains how to add a repository and write its expectations. When the corpus reveals a bug, add a unit test with a small fixture, as [`CorpusRulesTests.swift`](../CentroDeControlTests/Destinations/CorpusRulesTests.swift) does.

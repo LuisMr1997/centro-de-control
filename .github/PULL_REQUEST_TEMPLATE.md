@@ -14,7 +14,7 @@
 
 - [ ] This pull request has one clear purpose.
 - [ ] I wrote the tests first, or I explained above why that does not apply.
-- [ ] `xcodebuild -scheme ERPControl test` passes.
+- [ ] `xcodebuild -scheme CentroDeControl test` passes.
 - [ ] New interface text has its Spanish source and English translation in `Localizable.xcstrings`.
 - [ ] I updated the documentation and `CHANGELOG.md` if users will notice this change.
 - [ ] I kept `README.md` and `README.es.md` in step if I changed either one.

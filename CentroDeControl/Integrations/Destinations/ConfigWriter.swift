@@ -2,7 +2,7 @@ import Foundation
 
 /// Writes a destination's values into a project's own config files, keeping their format: comments, order,
 /// `key = value` spacing, `export`, quotes and inline comments stay as they were (S28). Pure text rewriting
-/// (covered by the `ERPControlTests` destination suites) plus one `apply` that touches the disk.
+/// (covered by the `CentroDeControlTests` destination suites) plus one `apply` that touches the disk.
 nonisolated enum ConfigWriter {
     struct Change: Hashable, Sendable, Identifiable {
         let file: String

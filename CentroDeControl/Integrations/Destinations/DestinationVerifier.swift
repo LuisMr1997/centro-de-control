@@ -22,7 +22,7 @@ nonisolated struct DestinationVerification: Hashable, Sendable {
 }
 
 /// After every «Compilar para…»: reads the artifact with the S27 inspector and checks every key of every role
-/// against the destination. Pure: covered by the `ERPControlTests` destination suites.
+/// against the destination. Pure: covered by the `CentroDeControlTests` destination suites.
 nonisolated enum DestinationVerifier {
     /// - required: keys that must be inside (ERP wars: url.erp.rest, url.erp.notificacion, modo.produccion).
     /// - overrides: expected value per role when it differs from the destination (tareas modo, DB profile -> jdbc).

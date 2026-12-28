@@ -140,7 +140,7 @@ struct ERPServiceNamesTests {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let banned = ["persistencia", "notificacion", "tareas-programadas", "movil", "rest", "web"].map { "erp-" + $0 } + ["lecturas sin " + "enviar"]
         var read = 0, hits: [String] = []
-        for folder in ["ERPControl", "ERPControlTests"] {
+        for folder in ["CentroDeControl", "CentroDeControlTests"] {
             let files = try #require(FileManager.default.enumerator(at: root.appendingPathComponent(folder), includingPropertiesForKeys: nil))
             for case let file as URL in files where ["swift", "xcstrings", "json", "cjs", "sh", "plist"].contains(file.pathExtension) {
                 let text = try String(contentsOf: file, encoding: .utf8)

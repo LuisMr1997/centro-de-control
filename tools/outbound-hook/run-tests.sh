@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Asserting test of ERPControl/Resources/outbound-hook.cjs (S45 b: JSONL records with headers and bodies).
+# Asserting test of CentroDeControl/Resources/outbound-hook.cjs (S45 b: JSONL records with headers and bodies).
 # For every Node among 16.16.0, 22.15.0 and 24 installed in nvm it runs tools/outbound-hook/hooktest.js
 #   1. without the hook (baseline of what the app reads),
 #   2. with the hook and ERPCONTROL_OUTBOUND_LOG -> asserts the JSONL and that the app read exactly the baseline,
@@ -10,7 +10,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-HOOK="$ROOT/ERPControl/Resources/outbound-hook.cjs"
+HOOK="$ROOT/CentroDeControl/Resources/outbound-hook.cjs"
 TEST="$HERE/hooktest.js"
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/outbound-hook.XXXXXX")"
 trap 'rm -rf "$SCRATCH"' EXIT

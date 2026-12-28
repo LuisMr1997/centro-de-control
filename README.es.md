@@ -8,7 +8,7 @@
 
 Centro de Control recorre las carpetas donde guardas tus repositorios, averigua qué puede ejecutar cada uno, instala lo que falta cuando se lo pides, lo levanta y muestra su log, sus puertos, su memoria y sus errores en un solo lugar. Es una app SwiftUI sin dependencias de paquetes Swift.
 
-> El proyecto de Xcode, el esquema y el módulo se llaman `ERPControl`. La app compilada es `Centro de Control.app` y su nombre visible es «Centro de Control de Desarrollo».
+> El proyecto de Xcode y el esquema se llaman `CentroDeControl`, y el módulo de Swift, `Centro_de_Control`. La app compilada es `Centro de Control.app` y su nombre visible es «Centro de Control de Desarrollo».
 
 ## Contenido
 
@@ -227,14 +227,14 @@ Para ejecutar la app no hace falta nada más. **Homebrew no es necesario.** La a
 ```bash
 git clone https://github.com/LuisMr1997/centro-de-control.git
 cd centro-de-control
-open ERPControl.xcodeproj
+open CentroDeControl.xcodeproj
 ```
 
 ### 2. Elige una identidad de firma
 
 El proyecto firma con un certificado local llamado `ERPControl Local`. **Ese certificado no viene en un clon nuevo**, así que la compilación falla hasta que hagas una de estas dos cosas.
 
-**Opción A: «Sign to Run Locally» (la más rápida).** En Xcode, selecciona el proyecto, abre **Signing & Capabilities** y pon el certificado de firma en **Sign to Run Locally** en los dos targets, `ERPControl` y `ERPControlTests`. No incluyas ese cambio en un commit.
+**Opción A: «Sign to Run Locally» (la más rápida).** En Xcode, selecciona el proyecto, abre **Signing & Capabilities** y pon el certificado de firma en **Sign to Run Locally** en los dos targets, `CentroDeControl` y `CentroDeControlTests`. No incluyas ese cambio en un commit.
 
 **Opción B: crea tu propio certificado `ERPControl Local` (la mejor para desarrollar con frecuencia).**
 
@@ -253,10 +253,10 @@ El proyecto firma con un certificado local llamado `ERPControl Local`. **Ese cer
 
 ### 3. Compila y ejecuta
 
-En Xcode, selecciona el esquema `ERPControl` y pulsa ⌘R. Desde una terminal:
+En Xcode, selecciona el esquema `CentroDeControl` y pulsa ⌘R. Desde una terminal:
 
 ```bash
-xcodebuild -scheme ERPControl -configuration Release -derivedDataPath build build
+xcodebuild -scheme CentroDeControl -configuration Release -derivedDataPath build build
 open "build/Build/Products/Release/Centro de Control.app"
 ```
 
@@ -344,14 +344,14 @@ No todas las opciones son de solo lectura: `--setup-run <repo>` instala lo que e
 ## Ejecutar las pruebas
 
 ```bash
-xcodebuild -scheme ERPControl test
+xcodebuild -scheme CentroDeControl test
 ```
 
 La suite tiene más de 400 pruebas escritas con Swift Testing. La app hace de anfitriona de las pruebas, pero no abre ninguna ventana ni aparece en el Dock. El requisito de firma anterior también se aplica aquí. Consulta [docs/testing.md](docs/testing.md).
 
 ## Idiomas
 
-El español es el idioma de origen, y la traducción al inglés está en `ERPControl/Resources/Localizable.xcstrings`. La app sigue el idioma de macOS. Para elegir uno solo para esta app, usa **Ajustes del Sistema › General › Idioma y región › Aplicaciones**. Los nombres definidos en las recetas y la salida de los diagnósticos no se traducen.
+El español es el idioma de origen, y la traducción al inglés está en `CentroDeControl/Resources/Localizable.xcstrings`. La app sigue el idioma de macOS. Para elegir uno solo para esta app, usa **Ajustes del Sistema › General › Idioma y región › Aplicaciones**. Los nombres definidos en las recetas y la salida de los diagnósticos no se traducen.
 
 ## Archivos, privacidad y seguridad
 
@@ -373,21 +373,21 @@ La app también escribe en tus repositorios cuando se lo pides: archivos `.env`,
 ## Estructura del proyecto
 
 ```text
-ERPControl/
-├── App/            Punto de entrada, escenas y barra de menús
-├── Workspace/      Estado compartido y acciones
-├── Domain/         Modelos principales
-├── Discovery/      Escáner de proyectos, entornos de ejecución y motor de recetas
-├── Processes/      Arranque, estado, métricas y utilidades de shell
-├── Setup/          Plan de preparación, archivos .env y su ventana
-├── Logs/           Presentación de logs, avisos y registros HTTP
-├── Integrations/   Terminales, editores, agentes, Android, Compose, launchers y otras
-├── Features/       Vistas SwiftUI
-├── Diagnostics/    Diagnósticos por línea de comandos
-├── Shared/         Utilidades pequeñas
-└── Resources/      Recetas, catálogo de textos, recursos y hook de Node
-ERPControlTests/    Suites de Swift Testing
-tools/              Generador del icono y pruebas del hook de Node
+CentroDeControl/
+├── App/               Punto de entrada, escenas y barra de menús
+├── Workspace/         Estado compartido y acciones
+├── Domain/            Modelos principales
+├── Discovery/         Escáner de proyectos, entornos de ejecución y motor de recetas
+├── Processes/         Arranque, estado, métricas y utilidades de shell
+├── Setup/             Plan de preparación, archivos .env y su ventana
+├── Logs/              Presentación de logs, avisos y registros HTTP
+├── Integrations/      Terminales, editores, agentes, Android, Compose, launchers y otras
+├── Features/          Vistas SwiftUI
+├── Diagnostics/       Diagnósticos por línea de comandos
+├── Shared/            Utilidades pequeñas
+└── Resources/         Recetas, catálogo de textos, recursos y hook de Node
+CentroDeControlTests/  Suites de Swift Testing
+tools/                 Generador del icono y pruebas del hook de Node
 ```
 
 ## Documentación
