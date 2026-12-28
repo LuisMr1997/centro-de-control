@@ -2,7 +2,7 @@ import Foundation
 
 /// The S28 CLI contract of the ERP launcher (erp/docs_lm/levantar-local.sh): `compilar-para`, `compilados-json`,
 /// `config-json`. The app never writes ERP config itself; local runs are never changed by a destination.
-nonisolated enum ERPDestinationLauncher {
+nonisolated enum StackDestinationLauncher {
     /// manifest.json of runtime/compilados/<destino>/ (also the `RESULT <json>` line).
     struct Manifest: Codable, Hashable, Sendable {
         struct Values: Codable, Hashable, Sendable {
@@ -40,7 +40,7 @@ nonisolated enum ERPDestinationLauncher {
     }
 
     /// Service keys of a group in the snapshot's order; the contract keys until the launcher answers.
-    static func services(of group: ERPGroup, known: [ERPServiceIdentity]) -> [String] {
+    static func services(of group: StackGroup, known: [StackServiceIdentity]) -> [String] {
         known.isEmpty ? group.keys : known.filter { $0.group == group }.map(\.key)
     }
 
@@ -107,11 +107,11 @@ nonisolated enum ERPDestinationLauncher {
 
     /// Folder of the DB_PROPS profiles: the one the snapshot declares (`dbProfilesDir`), else the resources folder
     /// (`src/main/resources` or one inside it) with the most `database_*.properties` among the modules of the repo.
-    static func profilesDir(declared: String?, erpRoot: String) -> String? {
+    static func profilesDir(declared: String?, stackRoot: String) -> String? {
         var isDir: ObjCBool = false
         if let declared, FileManager.default.fileExists(atPath: declared, isDirectory: &isDir), isDir.boolValue { return declared }
         var best: (dir: String, count: Int)?
-        for module in [erpRoot] + ArtifactProviders.children(erpRoot).sorted().map({ erpRoot + "/" + $0 }) {
+        for module in [stackRoot] + ArtifactProviders.children(stackRoot).sorted().map({ stackRoot + "/" + $0 }) {
             let resources = module + "/src/main/resources"
             for dir in [resources] + ArtifactProviders.children(resources).sorted().map({ resources + "/" + $0 }) {
                 let count = ArtifactProviders.children(dir).filter(isDBProfile).count

@@ -81,8 +81,8 @@ nonisolated enum DestinationsDiagnostics {
                 c.services = snap.services.map(\.identity)
                 c.dbProfilesDir = snap.dbProfilesDir
                 if script.hasPrefix(repo + "/") {
-                    c.erpScript = resolved
-                    c.group = ERPGroup.of(repo: repo)
+                    c.stackScript = resolved
+                    c.group = StackGroup.of(repo: repo)
                     c.db = snap.db
                     if let rest = snap.services.first(where: { $0.identity.role == .backend }), let notif = snap.services.first(where: { $0.identity.role == .notifications }) {
                         c.local = ["backend": "http://localhost:\(rest.port)/\(rest.context)", "notifications": "http://localhost:\(notif.port)/\(notif.context)",
@@ -90,9 +90,9 @@ nonisolated enum DestinationsDiagnostics {
                     }
                 }
             }
-            if c.erpScript != nil, ERPDestinationLauncher.supports(script: resolved) {
-                for (cmd, apply) in [("config-json", { (d: Data) in c.configJSON = ERPDestinationLauncher.config(d) }),
-                                     ("compilados-json", { (d: Data) in c.compiledJSON = ERPDestinationLauncher.compiled(d) })] {
+            if c.stackScript != nil, StackDestinationLauncher.supports(script: resolved) {
+                for (cmd, apply) in [("config-json", { (d: Data) in c.configJSON = StackDestinationLauncher.config(d) }),
+                                     ("compilados-json", { (d: Data) in c.compiledJSON = StackDestinationLauncher.compiled(d) })] {
                     let sem2 = DispatchSemaphore(value: 0)
                     nonisolated(unsafe) var out: Data?
                     Task.detached { out = try? await Shell.capture(script: resolved, args: [cmd]); sem2.signal() }
@@ -110,7 +110,7 @@ nonisolated enum DestinationsDiagnostics {
 
     @MainActor static func report(_ p: DestinationProfile, repo: String, context c: DestinationContext, start: Date) -> Int32 {
         print("DESTINOS \(repo) · modo \(p.mode.label) · \(p.sources.count) archivos de config · \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
-        if let s = c.erpScript { print("  launcher \(s) · compilar-para \(ERPDestinationLauncher.supports(script: s) ? "disponible" : "aún no")") }
+        if let s = c.stackScript { print("  launcher \(s) · compilar-para \(StackDestinationLauncher.supports(script: s) ? "disponible" : "aún no")") }
         print("\nCLAVES (archivo · clave = valor actual -> rol · por qué)")
         for b in p.bindings {
             let role = b.slot.map { $0.key + (b.part == .whole ? "" : "." + b.part.rawValue) } ?? "—"

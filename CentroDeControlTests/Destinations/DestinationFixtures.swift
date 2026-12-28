@@ -38,8 +38,8 @@ enum DestinationFixtures {
 
     static let manifestJSON = #"{"destino":"servidor","creado":"2026-11-23T10:00:00-05:00","valores":{"rest":"http://localhost:8080/erp-back","notif":"http://localhost:8080/app-notificacion","modo":true,"tareasModo":true,"db":"database_local"},"wars":[{"svc":"rest","archivo":"app-rest-dev.war","bytes":123,"sha256":"ab","contexto":"/erp-back","verificado":{"url.erp.rest":"http://localhost:8080/erp-back","url.erp.notificacion":"http://localhost:8080/app-notificacion","modo.produccion":"true"}}]}"#
 
-    static var manifest: ERPDestinationLauncher.Manifest? {
-        ERPDestinationLauncher.result(["[compilar-para] compilando rest…", "BUILD SUCCESS", "RESULT " + manifestJSON])
+    static var manifest: StackDestinationLauncher.Manifest? {
+        StackDestinationLauncher.result(["[compilar-para] compilando rest…", "BUILD SUCCESS", "RESULT " + manifestJSON])
     }
 
     /// «Servidor» of the ERP: WildFly on 8080 with the /erp-back context.

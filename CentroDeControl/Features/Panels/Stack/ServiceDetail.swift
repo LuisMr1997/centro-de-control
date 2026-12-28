@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct ServiceDetail: View {
-    @Environment(ERPModel.self) private var model
+    @Environment(StackModel.self) private var model
     @Environment(Workspace.self) private var ws
     let service: ServiceInfo
     @State private var source = LogSource.server
     /// «Otra URL…» of the «Apunta a» menu (S43): which key is being typed, and the text.
-    @State private var customKey: ERPPointing.Key?
+    @State private var customKey: StackPointing.Key?
     @State private var customURL = ""
     /// S44: inside «Peticiones HTTP», what the service receives or the calls it makes to other services.
     @State private var outgoing = false
@@ -26,7 +26,7 @@ struct ServiceDetail: View {
     }
 
     var body: some View {
-        let report = ws.erpWarReport(service)
+        let report = ws.stackWarReport(service)
         VStack(alignment: .leading, spacing: 0) {
             header(report).padding(12)
             Divider()
@@ -49,7 +49,7 @@ struct ServiceDetail: View {
             if source == .requests, service.outboundLog != nil, outgoing {
                 EmptyView()
             } else if source == .artifact {
-                ERPWarView(report: report, kept: ws.erpProject(for: service.identity.group).flatMap { ws.destinations.profile($0.path)?.compiled } ?? [], service: service.key)
+                StackWarView(report: report, kept: ws.stackProject(for: service.identity.group).flatMap { ws.destinations.profile($0.path)?.compiled } ?? [], service: service.key)
             } else if let path = logPath {
                 LogPane(tailer: model.tailer(for: path)).id(path)
             } else {
@@ -61,7 +61,7 @@ struct ServiceDetail: View {
             if LaunchHooks.showArtifacts { source = .artifact }
             if LaunchHooks.showOutbound { source = .requests; outgoing = true }
             while !Task.isCancelled {
-                await ws.refreshERPArtifacts()
+                await ws.refreshStackArtifacts()
                 try? await Task.sleep(for: .seconds(15))
             }
         }
@@ -78,7 +78,7 @@ struct ServiceDetail: View {
         }
     }
 
-    private func header(_ report: ERPWarReport) -> some View {
+    private func header(_ report: StackWarReport) -> some View {
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
@@ -99,7 +99,7 @@ struct ServiceDetail: View {
                     GridRow { info("Debug", "localhost:\(String(service.debugPort)) (JPDA)"); info("PID", service.pid.map(String.init)) }
                     GridRow { info("RAM", model.memoryText(service.key)); info("Arriba hace", model.uptimeText(service.key)) }
                     GridRow { info("Errores", String(service.errors)); info("BD", model.snapshot?.db) }
-                    GridRow { info("War", warSummary(report)); info("Compilado para", ERPArtifacts.label(report.builtFor)) }
+                    GridRow { info("War", warSummary(report)); info("Compilado para", StackArtifacts.label(report.builtFor)) }
                     if let p = service.apunta {
                         GridRow {
                             Text("Apunta a").foregroundStyle(.secondary).fixedSize().gridColumnAlignment(.leading)
@@ -153,20 +153,20 @@ struct ServiceDetail: View {
     }
 
     /// The pointed service as the launcher names it ("name (url.erp.rest)" in the menu).
-    private func pointedName(_ key: ERPPointing.Key) -> String {
+    private func pointedName(_ key: StackPointing.Key) -> String {
         model.service(role: key == .rest ? .backend : .notifications)?.name ?? key.role.label
     }
 
     /// S43: «Apunta a» of this service (url.erp.rest / url.erp.notificacion), kept by the launcher (apunta-set) and
     /// written into its war on every local build; choosing while it runs rebuilds and redeploys only this service.
     private func pointingMenu(_ p: ServicePointing) -> some View {
-        let destinations = ws.erpProject(for: service.identity.group)
+        let destinations = ws.stackProject(for: service.identity.group)
             .flatMap { ws.destinations.profile($0.path)?.destinations.filter(\.isConfirmed) } ?? []
-        let summary = (p.notif.isEmpty ? [.rest] : ERPPointing.Key.allCases).map { "\(pointedName($0)): \(p.label($0))" }.joined(separator: " · ")
+        let summary = (p.notif.isEmpty ? [.rest] : StackPointing.Key.allCases).map { "\(pointedName($0)): \(p.label($0))" }.joined(separator: " · ")
         return Menu {
-            ForEach(ERPPointing.Key.allCases, id: \.self) { key in
+            ForEach(StackPointing.Key.allCases, id: \.self) { key in
                 Section(pointedName(key) + " (\(key.property))") {
-                    ForEach(ERPPointing.options(key, current: p, destinations: destinations)) { o in
+                    ForEach(StackPointing.options(key, current: p, destinations: destinations)) { o in
                         Button { model.point(service, key, to: o.value) } label: {
                             if o.selected { Label(o.title, systemImage: "checkmark") } else { Text(verbatim: o.title) }
                         }
@@ -189,7 +189,7 @@ struct ServiceDetail: View {
             TextField("http://host:puerto/contexto", text: $customURL)
             Button("Apuntar") {
                 let url = customURL.trimmingCharacters(in: .whitespaces)
-                if let key = customKey, ERPPointing.isValid(url) { model.point(service, key, to: url) }
+                if let key = customKey, StackPointing.isValid(url) { model.point(service, key, to: url) }
                 customKey = nil
             }
             Button("Cancelar", role: .cancel) { customKey = nil }
@@ -199,7 +199,7 @@ struct ServiceDetail: View {
     }
 
     /// "api-dev.war · Actualizado hace 25 min" (date and time in "Compilado (war)")
-    private func warSummary(_ r: ERPWarReport) -> String {
+    private func warSummary(_ r: StackWarReport) -> String {
         guard let t = r.target else { return r.loading ? String(localized: "leyendo…") : String(localized: "sin compilar") }
         return "\(t.name) · \(t.change.label) \(t.modified.formatted(.relative(presentation: .named, unitsStyle: .abbreviated)))"
     }

@@ -3,7 +3,7 @@ import Testing
 @testable import Centro_de_Control
 
 /// `levantar-local.sh tareas-json` (S25 contract) parsed into tasks, runner and selection.
-struct ERPTaskJSONTests {
+struct StackTaskJSONTests {
     static let sampleJSON = """
     {"selection":["TValidacionESB.ejecutar","TareaProgramadaSyncPocket.syncConteosPocket"],
      "runner":{"port":38093,"up":false},
@@ -20,7 +20,7 @@ struct ERPTaskJSONTests {
      ]}
     """
 
-    private func snapshot() throws -> TaskSnapshot { try ERPTaskProvider.parse(Data(Self.sampleJSON.utf8)) }
+    private func snapshot() throws -> TaskSnapshot { try StackTaskProvider.parse(Data(Self.sampleJSON.utf8)) }
 
     @Test("json: 3 tasks")
     func threeTasks() throws { #expect(try snapshot().tasks.count == 3) }
@@ -74,7 +74,7 @@ struct ERPTaskJSONTests {
 
     @Test("json: selection todas")
     func selectionAll() throws {
-        let all = try ERPTaskProvider.parse(Data(#"{"selection":"todas","runner":{"port":38093,"up":true},"tasks":[{"id":"A.b","fqn":"x.A.b","schedule":"","cron":null,"fixedRate":null,"fixedDelay":5000,"key":null,"active":true,"scheduled":true,"lastRun":null}]}"#.utf8))
+        let all = try StackTaskProvider.parse(Data(#"{"selection":"todas","runner":{"port":38093,"up":true},"tasks":[{"id":"A.b","fqn":"x.A.b","schedule":"","cron":null,"fixedRate":null,"fixedDelay":5000,"key":null,"active":true,"scheduled":true,"lastRun":null}]}"#.utf8))
         #expect(all.allSelected && all.runner?.up == true)
     }
 }
@@ -106,7 +106,7 @@ struct TaskScannerTests {
     let scratch = ScratchFolder("tasks")
     var spring: String { scratch.path + "/spring" }
     var nest: String { scratch.path + "/nest" }
-    var erp: String { scratch.path + "/erp" }
+    var stack: String { scratch.path + "/erp" }
 
     init() {
         scratch.write("spring/src/main/resources/application.properties", "server.port=8080\njob.rate = 300000\n")
@@ -167,14 +167,14 @@ struct TaskScannerTests {
     func nestSchedule() throws { #expect(try #require(NestCronProvider(root: nest).scan().first).schedule == .every(seconds: 300)) }
 
     @Test("detect: ERP launcher -> erp")
-    func detectERP() { #expect(TaskProviders.detect(path: erp, erpScript: erp + "/docs_lm/levantar-local.sh")?.kind == .erp) }
+    func detectStack() { #expect(TaskProviders.detect(path: stack, stackScript: stack + "/docs_lm/levantar-local.sh")?.kind == .stack) }
 
     @Test("detect: @Scheduled -> spring")
-    func detectSpring() { #expect(TaskProviders.detect(path: spring, erpScript: nil)?.kind == .spring) }
+    func detectSpring() { #expect(TaskProviders.detect(path: spring, stackScript: nil)?.kind == .spring) }
 
     @Test("detect: @nestjs/schedule -> nest")
-    func detectNest() { #expect(TaskProviders.detect(path: nest, erpScript: nil)?.kind == .nest) }
+    func detectNest() { #expect(TaskProviders.detect(path: nest, stackScript: nil)?.kind == .nest) }
 
     @Test("detect: nothing -> nil")
-    func detectNothing() { #expect(TaskProviders.detect(path: scratch.path + "/none", erpScript: nil) == nil) }
+    func detectNothing() { #expect(TaskProviders.detect(path: scratch.path + "/none", stackScript: nil) == nil) }
 }

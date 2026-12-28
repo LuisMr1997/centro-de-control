@@ -59,9 +59,9 @@ struct ReadinessTests {
     }
 
     @Test("ERP launcher projects never go through the gate")
-    func erpNotGated() {
+    func stackNotGated() {
         let path = scratch.path + "/erp"
-        let r = Runnable(path: path, name: "erp", kind: .erp(script: path + "/docs_lm/levantar-local.sh", group: .of(repo: path)))
+        let r = Runnable(path: path, name: "erp", kind: .stack(script: path + "/docs_lm/levantar-local.sh", group: .of(repo: path)))
         let p = Project(path: path, name: "erp", env: scratch.path, group: "x", branch: nil, lastActivity: nil, runnables: [r])
         #expect(blocking(p, r).isEmpty)
     }

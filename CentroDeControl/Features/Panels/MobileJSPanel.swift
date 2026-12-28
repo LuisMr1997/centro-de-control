@@ -52,7 +52,7 @@ struct MobileJSPanel: View {
             switch tab {
             case 1:
                 if let session = ws.logcat(for: runnable) {
-                    LogPane(tailer: ws.erp.tailer(for: session.logPath)).id(session.logPath)
+                    LogPane(tailer: ws.stack.tailer(for: session.logPath)).id(session.logPath)
                 } else {
                     ContentUnavailableView("Sin dispositivo", systemImage: "iphone.slash",
                                            description: Text("Conecta un teléfono por USB o abre un emulador."))
@@ -60,7 +60,7 @@ struct MobileJSPanel: View {
             case 2:
                 if let job = ws.jobs[runnable.id] { ActivityView(job: job) }
             default:
-                LogPane(tailer: ws.erp.tailer(for: metroLog),
+                LogPane(tailer: ws.stack.tailer(for: metroLog),
                         missingHint: String(localized: "Levanta Metro desde aquí y los console.log de la app aparecerán en esta vista."))
                     .id(metroLog)
             }

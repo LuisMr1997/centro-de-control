@@ -17,7 +17,7 @@ nonisolated enum TechDetector {
         }
         guard let main = ordered.first else { return nil }
         switch main.kind {
-        case .erp: return TechBadge(name: "Java", hex: "#ED8B00")
+        case .stack: return TechBadge(name: "Java", hex: "#ED8B00")
         case .web: return web(main.path)
         case .mobileJS(let fw, _, _):
             return fw == "expo" ? TechBadge(name: "Expo", hex: "#4630EB") : TechBadge(name: "React Native", hex: "#61DAFB")
@@ -33,7 +33,7 @@ nonisolated enum TechDetector {
     /// The runnable that best describes the project: the app itself before helpers (compose, scripts, Makefiles).
     private static func rank(_ r: Runnable) -> Int {
         switch r.kind {
-        case .erp: 0
+        case .stack: 0
         case .web: 1
         case .mobileJS, .android: 2
         case .recipe(let id): (RecipeCatalog.shared.recipe(id)?.priority ?? 0) >= 30 ? 3 : 6

@@ -4,7 +4,7 @@ import Testing
 
 /// S12: a launcher `json` without the optional fields (`role`, `dbProfilesDir`, `mobileBuildLog`, `outboundLog`), with
 /// names of its own and a frontend whose context is not its name, still drives groups, «Apunta a», URL and war path.
-struct ERPSnapshotShapeTests {
+struct StackSnapshotShapeTests {
     @MainActor private func snapshot() throws -> Snapshot {
         func service(_ key: String, _ name: String, _ port: Int, context: String? = nil, pointing: Bool = false) -> String {
             let apunta = pointing ? #","apunta":{"rest":"","notif":""}"# : ""
@@ -26,7 +26,7 @@ struct ERPSnapshotShapeTests {
     @Test("groups: the mobile service alone, the rest in the launcher's order")
     @MainActor func groups() throws {
         let s = try snapshot()
-        #expect(s.services.filter { $0.identity.group == .erp }.map(\.name) == ["app-api", "app-push", "app-front", "app-jobs"])
+        #expect(s.services.filter { $0.identity.group == .main }.map(\.name) == ["app-api", "app-push", "app-front", "app-jobs"])
         #expect(s.services.filter { $0.identity.group == .movil }.map(\.name) == ["app-pocket"])
         #expect(s.dbProfilesDir == nil && s.deps.mobileBuildLog == nil && s.services.allSatisfy { $0.role == nil && $0.outboundLog == nil })
     }
@@ -40,6 +40,6 @@ struct ERPSnapshotShapeTests {
     @MainActor func frontend() throws {
         let front = try #require(try snapshot().services.first { $0.identity.role == .frontend })
         #expect(front.url.absoluteString == "http://localhost:48080/app")
-        #expect(ERPArtifacts.deployedPath(ERPArtifacts.service(front)) == "/r/instances/web/webapps/app.war")
+        #expect(StackArtifacts.deployedPath(StackArtifacts.service(front)) == "/r/instances/web/webapps/app.war")
     }
 }

@@ -2,10 +2,10 @@ import SwiftUI
 
 /// Panel of one ERP project (levantar-local.sh): only its services, dependencies, logs and the last action.
 /// The main stack and the mobile backend are separate projects: nothing here touches the other group.
-struct ERPPanel: View {
-    @Environment(ERPModel.self) private var model
+struct StackPanel: View {
+    @Environment(StackModel.self) private var model
     @Environment(Workspace.self) private var ws
-    let group: ERPGroup
+    let group: StackGroup
     @State private var confirmStopAll = false
 
     private var services: [ServiceInfo] { model.services(of: group) }
@@ -25,7 +25,7 @@ struct ERPPanel: View {
         .confirmationDialog("¿Detener \(group.title)?", isPresented: $confirmStopAll) {
             Button("Detener \(group.title)", role: .destructive) { model.stopAll([group]) }
         } message: {
-            Text(group == .erp ? "Se detienen \((services.map(\.name) + ["Mailpit"]).formatted(.list(type: .and))). ERP MOVIL no se toca."
+            Text(group == .main ? "Se detienen \((services.map(\.name) + ["Mailpit"]).formatted(.list(type: .and))). ERP MOVIL no se toca."
                                : "Se detienen \(services.map(\.name).formatted(.list(type: .and))) y el proxy de la pocket. ERP no se toca.")
         }
         .onAppear(perform: keepSelectionInGroup)
@@ -61,7 +61,7 @@ struct ERPPanel: View {
                         .contextMenu { ServiceActions(service: s) }
                 }
             }
-            if group == .erp {
+            if group == .main {
                 Section("Tareas") {
                     Label("Tareas programadas", systemImage: "calendar.badge.clock").tag(Selection.tasks)
                 }
@@ -70,7 +70,7 @@ struct ERPPanel: View {
                 Section("Dependencias") {
                     DependencyRow(name: "Oracle", detail: "\(d.oracleHost):\(d.oraclePort) · \(model.snapshot?.db ?? "")", up: model.oracleUp)
                     DependencyRow(name: "Mongo", detail: "\(d.mongoHost):27017", up: model.mongoUp)
-                    if group == .erp {
+                    if group == .main {
                         DependencyRow(name: "Mailpit", detail: "localhost:\(d.mailUI)", up: model.mailUp,
                                       url: URL(string: "http://localhost:\(d.mailUI)"))
                     } else {
@@ -81,10 +81,10 @@ struct ERPPanel: View {
                 }
                 Section("Otros logs") {
                     // each project compiles in its own Maven run (levantar-local.sh build_run)
-                    let buildLog = group == .erp ? d.buildLog
+                    let buildLog = group == .main ? d.buildLog
                         : d.mobileBuildLog ?? (d.buildLog as NSString).deletingLastPathComponent + "/build-movil.log"
                     Label("Compilación (Maven)", systemImage: "hammer").tag(Selection.file(title: String(localized: "Compilación \(group.title) (Maven)"), path: buildLog))
-                    if group == .erp {
+                    if group == .main {
                         Label("Mailpit", systemImage: "envelope").tag(Selection.file(title: "Mailpit", path: d.mailLog))
                     } else {
                         Label("Peticiones pocket", systemImage: "iphone").tag(Selection.file(title: String(localized: "Peticiones pocket (proxy)"), path: d.requestsLog))
@@ -104,7 +104,7 @@ struct ERPPanel: View {
         if case .service(let k)? = model.selection, !services.contains(where: { $0.key == k }), let first = services.first {
             model.selection = .service(first.key)
         }
-        if model.selection == .tasks, group != .erp, let first = services.first {
+        if model.selection == .tasks, group != .main, let first = services.first {
             model.selection = .service(first.key)
         }
     }
@@ -122,8 +122,8 @@ struct ERPPanel: View {
         case .activity:
             if let job = model.job { ActivityView(job: job) } else { placeholder }
         case .tasks:
-            if group == .erp, model.scriptExists {
-                TasksView(store: ws.tasks.erpStore(script: model.scriptPath), project: ws.erpProject)
+            if group == .main, model.scriptExists {
+                TasksView(store: ws.tasks.stackStore(script: model.scriptPath), project: ws.stackProject)
             } else { placeholder }
         case nil:
             placeholder

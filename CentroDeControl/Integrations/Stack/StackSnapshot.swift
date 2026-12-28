@@ -46,11 +46,11 @@ struct ServiceInfo: Codable, Identifiable, Hashable {
     var apunta: ServicePointing? = nil
     /// S44: outgoing calls of the service (launcher log4j2 file), nil when the launcher does not write one.
     var outboundLog: String? = nil
-    /// Optional: what the service does (`ERPServiceRole`), for launchers whose keys are not the contract's.
+    /// Optional: what the service does (`StackServiceRole`), for launchers whose keys are not the contract's.
     var role: String? = nil
 
     var id: String { key }
-    nonisolated var identity: ERPServiceIdentity { ERPServiceIdentity(key: key, name: name, role: role) }
+    nonisolated var identity: StackServiceIdentity { StackServiceIdentity(key: key, name: name, role: role) }
     var url: URL { URL(string: "http://localhost:\(port)/\(context)")! }
 
     /// Same palette as the terminal control panel (256-color codes 33, 170, 44, 214, 112).

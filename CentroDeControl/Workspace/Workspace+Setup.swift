@@ -26,7 +26,7 @@ extension Workspace {
     func launchDefault(_ p: Project) {
         guard let r = p.runnables.first else { return }
         switch r.kind {
-        case .erp(_, let g): erp.start(erp.services(of: g).map(\.key), build: true)
+        case .stack(_, let g): stack.start(stack.services(of: g).map(\.key), build: true)
         case .web(_, let scripts): launch(r, script: scripts.first ?? "dev")
         case .script(let path):
             if launchers[r.id] != nil { startServices(r, serviceSelection(r)) }

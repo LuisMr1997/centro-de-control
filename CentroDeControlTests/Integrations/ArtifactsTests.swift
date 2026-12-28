@@ -224,8 +224,8 @@ struct ArtifactHistoryTests {
 }
 
 /// ERP wars per service: deployed copy vs target/, and the warnings of the «Compilado (war)» view.
-struct ERPArtifactsTests {
-    let rest = ERPArtifacts.Service(key: "rest", name: "app-rest", context: "app-rest", log: "/r/instances/rest/logs/catalina.out")
+struct StackArtifactsTests {
+    let rest = StackArtifacts.Service(key: "rest", name: "app-rest", context: "app-rest", log: "/r/instances/rest/logs/catalina.out")
 
     private func war(_ path: String, module: String, mtime: Double, endpoints: [(String, String)], root: String? = "/erp-back") -> BuildArtifact {
         var i = ArtifactInspection(endpoints: endpoints.map { RawEndpoint(key: $0.0, value: $0.1, source: "ERPConfig.properties") })
@@ -245,17 +245,17 @@ struct ERPArtifactsTests {
             endpoints: [("url.erp.rest", "http://localhost:38080/app-rest"), ("url.erp.notificacion", "http://localhost:38081/app-notificacion")])
     }
 
-    private var report: ERPWarReport {
-        ERPArtifacts.report(rest, target: target, deployed: deployed, ctx: ArtifactFixtures.context, others: [("app-movil", .server)])
+    private var report: StackWarReport {
+        StackArtifacts.report(rest, target: target, deployed: deployed, ctx: ArtifactFixtures.context, others: [("app-movil", .server)])
     }
 
     private var warnings: String { report.warnings.joined(separator: " | ") }
 
     @Test("erp: deployed path")
-    func deployedPath() { #expect(ERPArtifacts.deployedPath(rest) == "/r/instances/rest/webapps/app-rest.war") }
+    func deployedPath() { #expect(StackArtifacts.deployedPath(rest) == "/r/instances/rest/webapps/app-rest.war") }
 
     @Test("erp: target war by module")
-    func targetWar() { #expect(ERPArtifacts.targetWar(rest, in: [deployed, target])?.path == target.path) }
+    func targetWar() { #expect(StackArtifacts.targetWar(rest, in: [deployed, target])?.path == target.path) }
 
     @Test("erp: deployed differs")
     func deployedDiffers() { #expect(warnings.contains("no apunta igual") && warnings.contains("localhost:38080/app-rest ≠ localhost:8080/app-rest")) }
@@ -275,8 +275,8 @@ struct ERPArtifactsTests {
     @Test("erp: local war among server wars")
     func localAmongServer() {
         let localWar = war("/erp/app-web/target/app-web-dev.war", module: "app-web", mtime: 1, endpoints: [("url.erp.rest", "http://localhost:38080/app-rest")])
-        let web = ERPArtifacts.Service(key: "web", name: "app-web", context: "erp", log: "/r/instances/web/logs/catalina.out")
-        let wr = ERPArtifacts.report(web, target: localWar, deployed: nil, ctx: ArtifactFixtures.context,
+        let web = StackArtifacts.Service(key: "web", name: "app-web", context: "erp", log: "/r/instances/web/logs/catalina.out")
+        let wr = StackArtifacts.report(web, target: localWar, deployed: nil, ctx: ArtifactFixtures.context,
                                      others: [("app-rest", .server), ("app-tareas", .mixed)])
         #expect(wr.warnings.contains { $0.contains("compilado para esta Mac") } && wr.warnings.contains { $0.contains("nunca desplegado") })
     }

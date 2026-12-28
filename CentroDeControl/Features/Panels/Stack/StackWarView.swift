@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// "Compilado (war)" of an ERP service: warnings, the war in target/ and the copy deployed in this Mac.
-struct ERPWarView: View {
-    let report: ERPWarReport
+struct StackWarView: View {
+    let report: StackWarReport
     /// runtime/compilados/<destino> groups holding this service's war (S28).
     var kept: [CompiledForDestination] = []
     var service: String? = nil
@@ -30,13 +30,13 @@ struct ERPWarView: View {
                     }
                     if let t = report.target {
                         ArtifactSection(artifact: t, endpoints: report.endpoints, caption: "target/",
-                                        builtFor: ERPArtifacts.label(report.builtFor))
+                                        builtFor: StackArtifacts.label(report.builtFor))
                     }
                     if let d = report.deployed {
                         if report.target != nil { Divider() }
                         ArtifactSection(artifact: d, endpoints: report.deployedEndpoints,
                                         caption: String(localized: "copia desplegada en esta Mac"),
-                                        builtFor: ERPArtifacts.label(EndpointClassifier.target(report.deployedEndpoints)))
+                                        builtFor: StackArtifacts.label(EndpointClassifier.target(report.deployedEndpoints)))
                     }
                     ForEach(keptHere) { g in
                         Divider()

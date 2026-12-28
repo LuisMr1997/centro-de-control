@@ -88,9 +88,9 @@ final class DeviceCenter {
     }
 
     /// Mobile backend up -> every connected device reaches it over USB (adb reverse to the pocket proxy), with no manual `--pocket`.
-    func ensurePocketTunnels(_ erp: ERPModel) async {
-        guard !erp.isBusy, erp.scriptExists, let movil = erp.service(role: .mobile), movil.state == .up,
-              let proxy = erp.snapshot?.deps.proxyPort else { return }
+    func ensurePocketTunnels(_ stack: StackModel) async {
+        guard !stack.isBusy, stack.scriptExists, let movil = stack.service(role: .mobile), movil.state == .up,
+              let proxy = stack.snapshot?.deps.proxyPort else { return }
         let online = self.online.map(\.serial)
         let missing = await Task.detached {
             online.filter { !Adb.hasReverse(serial: $0, device: movil.port, host: proxy) }
@@ -99,7 +99,7 @@ final class DeviceCenter {
         guard !due.isEmpty else { return }
         for s in due { tunnelAttempts[s] = Date() }
         // the launcher's own command: starts the proxy if needed and reverses every connected device
-        _ = try? await Shell.capture(script: erp.scriptPath, args: ["pocket"])
+        _ = try? await Shell.capture(script: stack.scriptPath, args: ["pocket"])
     }
 
     /// S32: base.apk installed on each online device for every given package; pulled again only when the install

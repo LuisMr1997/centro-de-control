@@ -2,7 +2,7 @@ import SwiftUI
 
 struct MenuBarContent: View {
     @Environment(Workspace.self) private var ws
-    @Environment(ERPModel.self) private var model
+    @Environment(StackModel.self) private var model
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -16,7 +16,7 @@ struct MenuBarContent: View {
             }
         }
         // the main stack and the mobile backend are separate projects, each with its own menu
-        ForEach([ERPGroup.erp, .movil], id: \.self) { g in
+        ForEach([StackGroup.main, .movil], id: \.self) { g in
             let services = model.services(of: g)
             if !services.isEmpty {
                 Menu("\(g.title) local") {

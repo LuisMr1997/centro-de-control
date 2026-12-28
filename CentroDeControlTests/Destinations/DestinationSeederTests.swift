@@ -41,7 +41,7 @@ struct DestinationSeederTests {
     func commentedHostPort() { #expect(androidSeeds.first { $0.name == "Pruebas 192.168.1.181" }?.value(.devServer) == "192.168.1.181:8080") }
 
     @Test("seed erp: Local from the launcher + Servidor from the config (8080/erp-back)")
-    func erpLocalAndServer() {
+    func stackLocalAndServer() {
         let seeds = DestinationSeeder.propose(DestinationSeeder.Input(
             bindings: DestinationFixtures.detected, sources: [DestinationFixtures.sources[0]],
             local: ["backend": "http://localhost:38080/app-rest", "notifications": "http://localhost:38081/app-notificacion", "production": "false", "database": "database_local"],

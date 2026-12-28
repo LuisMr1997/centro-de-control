@@ -4,7 +4,7 @@ import SwiftUI
 /// selected task's log below. ERP tasks toggle and run through the launcher; scanned projects only list.
 struct TasksView: View {
     @Environment(Workspace.self) private var ws
-    @Environment(ERPModel.self) private var erp
+    @Environment(StackModel.self) private var stack
     let store: ProjectTasks
     let project: Project?
     @State private var search = ""
@@ -26,10 +26,10 @@ struct TasksView: View {
 
     private static let warning = String(localized: "Las tareas activas corren de verdad contra la base de desarrollo compartida.")
 
-    private var isERP: Bool { store.kind == .erp }
-    private var tareasState: ServiceState? { erp.service(role: .jobs)?.state }
+    private var isStack: Bool { store.kind == .stack }
+    private var tareasState: ServiceState? { stack.service(role: .jobs)?.state }
     /// The jobs service as the launcher names it.
-    private var serviceName: String { erp.service(role: .jobs)?.name ?? String(localized: "Servicio de tareas") }
+    private var serviceName: String { stack.service(role: .jobs)?.name ?? String(localized: "Servicio de tareas") }
     private var serviceUp: Bool { tareasState == .up }
     private var runnerUp: Bool { store.snapshot?.runner?.up == true }
     private var activeCount: Int { store.tasks.filter(store.isActive).count }
@@ -89,7 +89,7 @@ struct TasksView: View {
 
     /// The ERP list reads logs (last results), so it refreshes every 10 s only while this view is on screen.
     private func poll() async {
-        guard isERP else {
+        guard isStack else {
             if store.snapshot == nil { await store.refresh() }
             return
         }
@@ -111,7 +111,7 @@ struct TasksView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text("Tareas programadas").font(.title2.bold())
-                    if let tareasState, isERP { StateBadge(state: tareasState) }
+                    if let tareasState, isStack { StateBadge(state: tareasState) }
                 }
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 2) {
                     GridRow {
@@ -120,7 +120,7 @@ struct TasksView: View {
                     }
                     GridRow {
                         info("Con fallos", "\(failedCount)")
-                        if isERP {
+                        if isStack {
                             info("Ejecutar ahora", store.snapshot == nil ? "—"
                                  : runnerUp ? String(localized: "Disponible") : String(localized: "No disponible"))
                         } else if let kind = store.kind {
@@ -146,13 +146,13 @@ struct TasksView: View {
     @ViewBuilder private var statusNote: some View {
         if let err = store.error {
             Label(err, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
-        } else if isERP, store.snapshot != nil, !serviceUp {
+        } else if isStack, store.snapshot != nil, !serviceUp {
             Label("\(serviceName) no está levantado: «Aplicar y reiniciar» lo levanta con esta selección.",
                   systemImage: "info.circle").foregroundStyle(.secondary)
-        } else if isERP, store.snapshot != nil, !runnerUp {
+        } else if isStack, store.snapshot != nil, !runnerUp {
             Label("Para Ejecutar ahora, vuelve a desplegar tareas (Aplicar y reiniciar)", systemImage: "info.circle")
                 .foregroundStyle(.secondary)
-        } else if let kind = store.kind, !isERP {
+        } else if let kind = store.kind, !isStack {
             Label("Lista leída del código (\(kind.label)). Activar, desactivar, ejecutar y el último resultado llegan en una fase posterior.",
                   systemImage: "info.circle").foregroundStyle(.secondary)
         }
@@ -163,7 +163,7 @@ struct TasksView: View {
             HStack {
                 if store.loading { ProgressView().controlSize(.small) }
                 Button { Task { await store.refresh() } } label: { Image(systemName: "arrow.clockwise") }
-                    .help(isERP ? "Actualizar (se actualiza solo cada 10 s)" : "Volver a leer el código")
+                    .help(isStack ? "Actualizar (se actualiza solo cada 10 s)" : "Volver a leer el código")
                     .disabled(store.loading)
                 if store.capabilities.canToggle {
                     if store.hasChanges {
@@ -173,8 +173,8 @@ struct TasksView: View {
                         Label("Aplicar y reiniciar", systemImage: "arrow.triangle.2.circlepath")
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(!store.hasChanges || erp.isBusy)
-                    .help(erp.isBusy ? "Hay una acción en curso (ver Actividad)"
+                    .disabled(!store.hasChanges || stack.isBusy)
+                    .help(stack.isBusy ? "Hay una acción en curso (ver Actividad)"
                           : "Guarda qué tareas corren y redespliega \(serviceName) sin compilar")
                 }
             }
@@ -230,7 +230,7 @@ struct TasksView: View {
             TableColumn("Programación") { t in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(t.schedule.text).lineLimit(1).truncationMode(.middle)
-                    if isERP, store.isActive(t), store.edits[t.id] == nil, serviceUp, !t.scheduled {
+                    if isStack, store.isActive(t), store.edits[t.id] == nil, serviceUp, !t.scheduled {
                         Text("sin programar en el servicio").font(.caption).foregroundStyle(.orange)
                     }
                 }
@@ -314,7 +314,7 @@ struct TasksView: View {
         Task {
             do {
                 try await store.saveSelection()
-                erp.start([erp.service(role: .jobs)?.key ?? ERPServiceRole.jobs.contractKey], build: false)
+                stack.start([stack.service(role: .jobs)?.key ?? StackServiceRole.jobs.contractKey], build: false)
             } catch {
                 ws.postTaskFailure(String(localized: "No se pudo guardar la selección de tareas"), error, project: project)
             }

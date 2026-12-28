@@ -5,7 +5,7 @@ import Foundation
 nonisolated struct DestinationProfile: Sendable {
     let root: String
     let mode: ApplyMode
-    var group: ERPGroup?
+    var group: StackGroup?
     var sources: [ConfigSource] = []
     var bindings: [KeyBinding] = []
     var store: ProjectDestinations
@@ -54,7 +54,7 @@ nonisolated struct DestinationProfile: Sendable {
 
     var slots: [DestinationSlot] {
         var r = Set(RoleDetector.slots(bindings))
-        if case .erpLauncher = mode {
+        if case .stackLauncher = mode {
             for x in [DestinationRole.backend, .notifications, .production, .database] { r.insert(DestinationSlot(role: x)) }
         }
         return r.sorted()
@@ -62,7 +62,7 @@ nonisolated struct DestinationProfile: Sendable {
 
     var roles: [DestinationRole] {
         var r = RoleDetector.roles(bindings)
-        if case .erpLauncher = mode {
+        if case .stackLauncher = mode {
             for x in [DestinationRole.backend, .notifications, .production, .database] where !r.contains(x) { r.append(x) }
             r = DestinationRole.allCases.filter(r.contains)
         }

@@ -21,7 +21,7 @@ struct CompileForSheet: View {
     private var run: DestinationRun? { ws.destinations.run(project.path) }
     /// Launcher services of this repo: the contract keys until the first `json` answers.
     private var offered: [String] {
-        profile?.group.map { ERPDestinationLauncher.services(of: $0, known: ws.erp.identities) } ?? []
+        profile?.group.map { StackDestinationLauncher.services(of: $0, known: ws.stack.identities) } ?? []
     }
 
     var body: some View {
@@ -31,7 +31,7 @@ struct CompileForSheet: View {
         .padding(16)
         .frame(width: 700, height: 580, alignment: .topLeading)
         .onAppear(perform: setUp)
-        .onChange(of: offered) { old, new in services = ERPDestinationLauncher.reselect(services, from: old, to: new) }
+        .onChange(of: offered) { old, new in services = StackDestinationLauncher.reselect(services, from: old, to: new) }
     }
 
     private func setUp() {
@@ -61,12 +61,12 @@ struct CompileForSheet: View {
                 .frame(maxWidth: 280)
             }
             switch p.mode {
-            case .erpLauncher:
+            case .stackLauncher:
                 GridRow {
                     Text("Servicios").foregroundStyle(.secondary)
                     HStack(spacing: 12) {
                         ForEach(offered, id: \.self) { s in
-                            Toggle(ws.erp.service(s)?.name ?? s, isOn: Binding(get: { services.contains(s) },
+                            Toggle(ws.stack.service(s)?.name ?? s, isOn: Binding(get: { services.contains(s) },
                                                                                set: { if $0 { services.insert(s) } else { services.remove(s) } }))
                         }
                     }
@@ -144,7 +144,7 @@ struct CompileForSheet: View {
                 }
             }
             .font(.callout)
-            if case .erpLauncher = p.mode {
+            if case .stackLauncher = p.mode {
                 Text("Las ejecuciones locales no cambian: al terminar, el launcher vuelve a generar la configuración LOCAL. Los war quedan en runtime/compilados/\(d.id)/.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -180,11 +180,11 @@ struct CompileForSheet: View {
             }
         }
         switch p.mode {
-        case .erpLauncher:
+        case .stackLauncher:
             // the jobs service keeps its own modo.produccion (--tareas-modo, decided by the launcher)
-            let jobs = ws.erp.service(role: .jobs)?.name
+            let jobs = ws.stack.service(role: .jobs)?.name
             let tareas = { (b: KeyBinding) in
-                b.role == .production && (b.file.contains(ERPServiceRole.jobs.contractKey) || jobs.map { b.file.hasPrefix($0 + "/") } == true)
+                b.role == .production && (b.file.contains(StackServiceRole.jobs.contractKey) || jobs.map { b.file.hasPrefix($0 + "/") } == true)
             }
             var out = rows(ConfigWriter.plan(p.writableBindings.filter { $0.key != "DB_PROPS" && !tareas($0) }, destination: d))
             if let db = d.value(.database) { out.append((String(localized: "launcher"), "--db \(db)", "")) }
@@ -201,8 +201,8 @@ struct CompileForSheet: View {
 
     private func command(_ p: DestinationProfile, _ d: Destination) -> String? {
         switch p.mode {
-        case .erpLauncher(let script):
-            guard let args = ERPDestinationLauncher.arguments(destination: d, services: offered.filter(services.contains)) else { return nil }
+        case .stackLauncher(let script):
+            guard let args = StackDestinationLauncher.arguments(destination: d, services: offered.filter(services.contains)) else { return nil }
             return ([(script as NSString).lastPathComponent] + args).map { $0.contains(" ") ? "'\($0)'" : $0 }.joined(separator: " ")
         case .gradle:
             let legacy: Bool = { if case .android(_, _, let l)? = ws.buildRunnable(project)?.kind { l } else { false } }()
@@ -217,12 +217,12 @@ struct CompileForSheet: View {
         // S29b: never build for a guessed setup
         if !p.isConfirmed || !d.isConfirmed { return String(localized: "Configura los destinos primero") }
         switch p.mode {
-        case .erpLauncher(let script):
-            if !ERPDestinationLauncher.supports(script: script) { return String(localized: "El launcher aún no tiene «compilar-para».") }
+        case .stackLauncher(let script):
+            if !StackDestinationLauncher.supports(script: script) { return String(localized: "El launcher aún no tiene «compilar-para».") }
             if services.isEmpty { return String(localized: "Elige al menos un servicio.") }
-            let missing = ERPDestinationLauncher.missing(d)
+            let missing = StackDestinationLauncher.missing(d)
             if !missing.isEmpty { return String(localized: "Falta: \(missing.map(\.label).joined(separator: ", "))") }
-            if ws.erp.isBusy { return String(localized: "Hay una acción del ERP en curso.") }
+            if ws.stack.isBusy { return String(localized: "Hay una acción del ERP en curso.") }
         case .gradle:
             if AndroidDestinationBuild.flags(ConfigWriter.plan(p.writableBindings, destination: d)).isEmpty { return String(localized: "Este destino no tiene valores para las claves de gradle.properties.") }
         case .files:

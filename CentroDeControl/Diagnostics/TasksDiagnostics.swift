@@ -6,8 +6,8 @@ nonisolated enum TasksDiagnostics {
     /// `--tasks-scan <repo>`: provider chosen for a real repo and its task count. ERP only reads `tareas-json`.
     static func scan(_ path: String) -> Int32 {
         let script = path + "/docs_lm/levantar-local.sh"
-        let erp = FileManager.default.fileExists(atPath: script) && ERPGroup.of(repo: path) == .erp ? script : nil
-        guard let provider = TaskProviders.detect(path: path, erpScript: erp) else {
+        let stack = FileManager.default.fileExists(atPath: script) && StackGroup.of(repo: path) == .main ? script : nil
+        guard let provider = TaskProviders.detect(path: path, stackScript: stack) else {
             print("PROVIDER none"); return 1
         }
         let sem = DispatchSemaphore(value: 0)

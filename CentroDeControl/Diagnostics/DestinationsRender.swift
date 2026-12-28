@@ -27,7 +27,7 @@ import SwiftUI
             try? DestinationStore.save(first.store, folder: c.storeFolder)
         }
         let profile = DestinationScan.load(root: repo, context: c)
-        let ws = Workspace(erp: ERPModel())
+        let ws = Workspace(stack: StackModel())
         ws.destinations.show(profile)
         let project = Project(path: repo, name: (repo as NSString).lastPathComponent, env: (repo as NSString).deletingLastPathComponent,
                               group: "", branch: nil, lastActivity: nil, runnables: [])

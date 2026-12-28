@@ -1,20 +1,21 @@
 import Foundation
 
 /// The main stack and its mobile backend are separate projects: each one starts, stops and builds only its own services.
-nonisolated enum ERPGroup: String, Hashable, Sendable {
-    case erp, movil
+nonisolated enum StackGroup: String, Hashable, Sendable {
+    /// The raw value stays "erp" whatever the case is called: it is the external name of the group.
+    case main = "erp", movil
 
     /// Contract keys of the group: all the app knows until the launcher's `json` lists its services.
-    var keys: [String] { ERPServiceRole.allCases.filter { $0.group == self }.map(\.contractKey) }
+    var keys: [String] { StackServiceRole.allCases.filter { $0.group == self }.map(\.contractKey) }
     var title: String { self == .movil ? "ERP MOVIL" : "ERP" }
 
     /// Two repos share one launcher: the one that holds the file is the main one, the one that links to it is the
     /// mobile backend. The folder names say nothing.
-    static func of(repo: String) -> ERPGroup { of(launcher: launcher(in: repo)) }
+    static func of(repo: String) -> StackGroup { of(launcher: launcher(in: repo)) }
 
-    static func of(launcher path: String) -> ERPGroup {
+    static func of(launcher path: String) -> StackGroup {
         let type = (try? FileManager.default.attributesOfItem(atPath: path))?[.type] as? FileAttributeType
-        return type == .typeSymbolicLink ? .movil : .erp
+        return type == .typeSymbolicLink ? .movil : .main
     }
 
     /// Repos next to the one that holds `script` whose launcher is a link to it.

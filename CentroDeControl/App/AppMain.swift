@@ -6,7 +6,7 @@ import SwiftUI
 @main
 enum AppMain {
     static func main() {
-        if TestHost.isActive { TestHostApp.main() } else { ERPControlApp.main() }
+        if TestHost.isActive { TestHostApp.main() } else { CentroDeControlApp.main() }
     }
 }
 

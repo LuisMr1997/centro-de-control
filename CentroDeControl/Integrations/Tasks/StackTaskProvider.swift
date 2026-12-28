@@ -2,9 +2,9 @@ import Foundation
 
 /// The scheduled-jobs service through the repo launcher (S25 contract): `tareas-json` lists, `tareas-set` writes the
 /// selection without restarting, `tareas-ejecutar` asks the loopback runner to run one task now.
-nonisolated struct ERPTaskProvider: TaskProvider {
+nonisolated struct StackTaskProvider: TaskProvider {
     let script: String
-    var kind: TaskProviderKind { .erp }
+    var kind: TaskProviderKind { .stack }
     var capabilities: TaskCapabilities { TaskCapabilities(canToggle: true, canRunNow: true) }
 
     func load() async throws -> TaskSnapshot {

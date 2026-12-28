@@ -162,7 +162,7 @@ To see how the app reads your script, run [`--readiness-scan`](diagnostics.md#sc
 
 A repository with `docs_lm/levantar-local.sh` gets a dedicated panel: services with their state, memory, debug port and error count, dependencies, request logs, scheduled tasks and builds per destination. The file can be a symbolic link, so two repositories can share one launcher.
 
-The client is in [`Integrations/ERP/`](../CentroDeControl/Integrations/ERP) and [`ERPDestinationLauncher.swift`](../CentroDeControl/Integrations/Destinations/ERPDestinationLauncher.swift). Its limits come from the stack it was written for:
+The client is in [`Integrations/Stack/`](../CentroDeControl/Integrations/Stack) and [`StackDestinationLauncher.swift`](../CentroDeControl/Integrations/Destinations/StackDestinationLauncher.swift). Its limits come from the stack it was written for:
 
 - The app knows five [service roles](#service-roles): backend, notifications, front end, scheduled jobs and mobile backend. The names, ports and context paths come from `json`; none is fixed in the app.
 - Two repositories can share the launcher. The one that holds the real file is the main one and shows every service except the mobile backend. The one where `docs_lm/levantar-local.sh` is a symbolic link shows only the mobile backend. The folder names do not matter.
@@ -359,7 +359,7 @@ Each entry is a manifest as above. If the command gives no valid answer, the app
 
 ### Scheduled tasks
 
-`tareas-json` lists the tasks. Each one needs `id` and `active`; `fqn`, `schedule`, `cron`, `fixedRate`, `fixedDelay`, `key`, `scheduled` and `lastRun` are optional. `tareas-set` takes `todas` (all), `ninguna` (none) or a comma-separated list of ids. `tareas-ejecutar <id>` runs one task now. A non-zero exit code is shown as an error, with the last line of the output. See [`ERPTaskProvider.swift`](../CentroDeControl/Integrations/Tasks/ERPTaskProvider.swift).
+`tareas-json` lists the tasks. Each one needs `id` and `active`; `fqn`, `schedule`, `cron`, `fixedRate`, `fixedDelay`, `key`, `scheduled` and `lastRun` are optional. `tareas-set` takes `todas` (all), `ninguna` (none) or a comma-separated list of ids. `tareas-ejecutar <id>` runs one task now. A non-zero exit code is shown as an error, with the last line of the output. See [`StackTaskProvider.swift`](../CentroDeControl/Integrations/Tasks/StackTaskProvider.swift).
 
 ### Android devices: `pocket`
 

@@ -9,7 +9,7 @@ nonisolated enum DestinationSeeder {
         /// What local runs use (ERP: launcher REST_URL/NOTIF_URL/DB_PROPS); empty = take it from the configs.
         var local: [String: String] = [:]
         var artifacts: [(label: String, inspection: ArtifactInspection)] = []
-        var manifests: [ERPDestinationLauncher.Manifest] = []
+        var manifests: [StackDestinationLauncher.Manifest] = []
         var ctx = LocalContext()
         var hints = DetectionHints()
         /// jdbc URL -> launcher DB profile (ERP), so a war's database becomes `--db`.

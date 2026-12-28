@@ -9,10 +9,10 @@ struct ProjectDetail: View {
     enum Pane: Hashable { case run, tasks, artifacts }
 
     /// Scheduled tasks found in the code (Spring / Nest); the ERP shows its own inside the ERP panel.
-    private var taskStore: ProjectTasks? { ws.isERP(project) ? nil : ws.taskStore(for: project) }
+    private var taskStore: ProjectTasks? { ws.isStack(project) ? nil : ws.taskStore(for: project) }
     private var taskCount: Int { taskStore?.tasks.count ?? 0 }
     /// Build outputs (S27); the ERP repos show their wars per service in the ERP panel.
-    private var showsArtifacts: Bool { !ws.isERPRepo(project) }
+    private var showsArtifacts: Bool { !ws.isStackRepo(project) }
     private var artifactCount: Int {
         guard showsArtifacts else { return 0 }
         let kept = ws.destinations.profile(project.path)?.compiled.reduce(0) { $0 + $1.items.count } ?? 0
@@ -47,7 +47,7 @@ struct ProjectDetail: View {
             }
         }
         .task(id: project.id) {
-            await taskStore?.detect(path: project.path, erpScript: nil)
+            await taskStore?.detect(path: project.path, stackScript: nil)
             if showsArtifacts { await ws.refreshArtifacts(project) }
             if LaunchHooks.showArtifacts, artifactCount > 0 { pane = .artifacts }
         }
@@ -61,7 +61,7 @@ struct ProjectDetail: View {
 
     @ViewBuilder private func panel(for r: Runnable) -> some View {
         switch r.kind {
-        case .erp(_, let g): ERPPanel(group: g).id(g)
+        case .stack(_, let g): StackPanel(group: g).id(g)
         case .web: WebPanel(runnable: r).id(r.id)
         case .android: AndroidPanel(runnable: r).id(r.id)
         case .mobileJS: MobileJSPanel(runnable: r).id(r.id)

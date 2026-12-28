@@ -11,7 +11,7 @@ nonisolated enum NestedApps {
     /// found there are followed, through the modules they declare: no walk of the whole tree (the scan stays fast).
     static func find(repo: String, starts: [String], existing: [Runnable]) -> [Runnable] {
         // the ERP launcher (levantar-local.sh) builds and starts everything: never a second way to do it
-        if existing.contains(where: { if case .erp = $0.kind { true } else { false } }) { return [] }
+        if existing.contains(where: { if case .stack = $0.kind { true } else { false } }) { return [] }
         // S47 D2: a repo script (run-services.sh…) hides only the modules it names (it starts those itself)
         let scripts = existing.compactMap { r -> String? in
             if case .script(let path) = r.kind { RecipeEngine.readText(path) } else { nil }

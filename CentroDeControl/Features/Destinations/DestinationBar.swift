@@ -14,12 +14,12 @@ struct DestinationBar: View {
     var body: some View {
         // a container that always exists: an empty Group would drop the task that loads the profile
         VStack(alignment: .leading, spacing: 0) {
-            if let p = profile, p.hasAnything || DestinationScan.isERP(p.mode) {
+            if let p = profile, p.hasAnything || DestinationScan.isStack(p.mode) {
                 row(p)
             }
         }
         .task(id: project.id) {
-            var known = ws.erp.identities
+            var known = ws.stack.identities
             if !ws.destinations.frozen { await ws.refreshDestinations(project) }
             if let i = CommandLine.arguments.firstIndex(of: "--show-destinos"), i + 1 < CommandLine.arguments.count, profile != nil {
                 try? await Task.sleep(for: .seconds(2))
@@ -36,7 +36,7 @@ struct DestinationBar: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3))
                 let now = signature()
-                let services = ws.erp.identities
+                let services = ws.stack.identities
                 if now != last || services != known, !ws.destinations.frozen {
                     last = now
                     known = services

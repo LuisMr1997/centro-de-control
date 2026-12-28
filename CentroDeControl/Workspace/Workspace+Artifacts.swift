@@ -7,7 +7,7 @@ extension Workspace {
     var artifactContext: LocalContext {
         var ctx = LocalContext()
         ctx.ownAddresses = Self.ownAddresses
-        if let snap = erp.snapshot {
+        if let snap = stack.snapshot {
             for s in snap.services { ctx.services[s.port] = String(localized: "\(s.name) local (levantar-local)") }
             ctx.services[snap.deps.mailUI] = "Mailpit"
             ctx.services[snap.deps.mailSmtp] = String(localized: "Mailpit (SMTP)")
@@ -23,8 +23,8 @@ extension Workspace {
         }
         ctx.listening = LocalContext.listeners(system)
         artifacts.addContexts(into: &ctx)
-        let services = erp.services.map(ERPArtifacts.service)
-        ERPArtifacts.contexts(services, artifacts: erpRoots.values.flatMap { artifacts.artifacts($0) }, into: &ctx)
+        let services = stack.services.map(StackArtifacts.service)
+        StackArtifacts.contexts(services, artifacts: stackRoots.values.flatMap { artifacts.artifacts($0) }, into: &ctx)
         return ctx
     }
 
@@ -39,17 +39,17 @@ extension Workspace {
     }
 
     /// Repo of each ERP group, from the scan (the main stack and the mobile backend are separate repos).
-    var erpRoots: [ERPGroup: String] {
-        var out: [ERPGroup: String] = [:]
+    var stackRoots: [StackGroup: String] {
+        var out: [StackGroup: String] = [:]
         for p in projects {
-            for r in p.runnables { if case .erp(_, let g) = r.kind, out[g] == nil { out[g] = p.path } }
+            for r in p.runnables { if case .stack(_, let g) = r.kind, out[g] == nil { out[g] = p.path } }
         }
         return out
     }
 
     /// Projects whose builds are shown per service in the ERP panel instead of a "Compilados" view.
-    func isERPRepo(_ project: Project) -> Bool {
-        project.runnables.contains { if case .erp = $0.kind { true } else { false } }
+    func isStackRepo(_ project: Project) -> Bool {
+        project.runnables.contains { if case .stack = $0.kind { true } else { false } }
     }
 
     func recipeIDs(_ project: Project) -> [String] {
@@ -61,27 +61,27 @@ extension Workspace {
     }
 
     /// Both ERP repos (contexts and group comparisons need every war) plus the deployed copies.
-    func refreshERPArtifacts() async {
-        let roots = erpRoots
+    func refreshStackArtifacts() async {
+        let roots = stackRoots
         for root in roots.values { await artifacts.refresh(root: root) }
-        guard let root = roots[.erp] ?? roots.values.first else { return }
-        let files = erp.services.map { s in (path: ERPArtifacts.deployedPath(ERPArtifacts.service(s)), module: s.name) }
+        guard let root = roots[.main] ?? roots.values.first else { return }
+        let files = stack.services.map { s in (path: StackArtifacts.deployedPath(StackArtifacts.service(s)), module: s.name) }
         await artifacts.refreshDeployed(files, firstPartyOf: root)
     }
 
-    func erpWarReport(_ service: ServiceInfo) -> ERPWarReport {
+    func stackWarReport(_ service: ServiceInfo) -> StackWarReport {
         let ctx = artifactContext
-        let all = erpRoots.values.flatMap { artifacts.artifacts($0) }
-        let s = ERPArtifacts.service(service)
-        let target = ERPArtifacts.targetWar(s, in: all)
-        let deployed = artifacts.deployed[ERPArtifacts.deployedPath(s)]
+        let all = stackRoots.values.flatMap { artifacts.artifacts($0) }
+        let s = StackArtifacts.service(service)
+        let target = StackArtifacts.targetWar(s, in: all)
+        let deployed = artifacts.deployed[StackArtifacts.deployedPath(s)]
         let group = service.identity.group
-        let others = erp.services.filter { $0.key != service.key && $0.identity.group == group }.compactMap { o -> (name: String, builtFor: EndpointClassifier.Target)? in
-            guard let war = ERPArtifacts.targetWar(ERPArtifacts.service(o), in: all) else { return nil }
+        let others = stack.services.filter { $0.key != service.key && $0.identity.group == group }.compactMap { o -> (name: String, builtFor: EndpointClassifier.Target)? in
+            guard let war = StackArtifacts.targetWar(StackArtifacts.service(o), in: all) else { return nil }
             return (o.name, EndpointClassifier.target(EndpointClassifier.classify(war.inspection.endpoints, ctx)))
         }
-        var report = ERPArtifacts.report(s, target: target, deployed: deployed, ctx: ctx, others: others)
-        report.loading = !erpRoots.values.allSatisfy(artifacts.scanned)
+        var report = StackArtifacts.report(s, target: target, deployed: deployed, ctx: ctx, others: others)
+        report.loading = !stackRoots.values.allSatisfy(artifacts.scanned)
         return report
     }
 }

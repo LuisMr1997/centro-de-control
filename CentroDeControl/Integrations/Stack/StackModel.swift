@@ -3,18 +3,20 @@ import Observation
 
 /// The local ERP stack: polls levantar-local.sh, probes its dependencies and runs one script action at a time.
 @Observable
-final class ERPModel {
+final class StackModel {
     /// No fixed path: the scan sets it from the repo that has docs_lm/levantar-local.sh (Workspace.rescan).
     static let defaultScript = ""
 
     var scriptPath: String {
         didSet { UserDefaults.standard.set(scriptPath, forKey: "scriptPath"); Task { await refresh() } }
     }
-    var selection: Selection? = .service(ERPServiceRole.backend.contractKey) {
-        didSet { UserDefaults.standard.set(selection.map(Self.encode), forKey: "erpSelection") }
+    /// Saved preference: the name predates the type and must not change with it.
+    static let selectionKey = "erpSelection"
+    var selection: Selection? = .service(StackServiceRole.backend.contractKey) {
+        didSet { UserDefaults.standard.set(selection.map(Self.encode), forKey: Self.selectionKey) }
     }
 
-    private static func encode(_ s: Selection) -> String {
+    static func encode(_ s: Selection) -> String {
         switch s {
         case .service(let k): "service\t" + k
         case .file(let t, let p): "file\t\(t)\t\(p)"
@@ -23,7 +25,7 @@ final class ERPModel {
         }
     }
 
-    private static func decode(_ s: String?) -> Selection? {
+    static func decode(_ s: String?) -> Selection? {
         let parts = (s ?? "").components(separatedBy: "\t")
         switch parts.first {
         case "service" where parts.count == 2: return .service(parts[1])
@@ -47,12 +49,12 @@ final class ERPModel {
 
     init() {
         scriptPath = UserDefaults.standard.string(forKey: "scriptPath") ?? Self.defaultScript
-        selection = Self.decode(UserDefaults.standard.string(forKey: "erpSelection")) ?? .service(ERPServiceRole.backend.contractKey)
+        selection = Self.decode(UserDefaults.standard.string(forKey: Self.selectionKey)) ?? .service(StackServiceRole.backend.contractKey)
     }
 
     var services: [ServiceInfo] { snapshot?.services ?? [] }
     /// Keys, names and roles only: what the pure rules need, and it does not change with each poll.
-    var identities: [ERPServiceIdentity] { services.map(\.identity) }
+    var identities: [StackServiceIdentity] { services.map(\.identity) }
     var scriptExists: Bool { FileManager.default.isReadableFile(atPath: scriptPath) }
     var isBusy: Bool { job?.running == true }
 
@@ -67,7 +69,7 @@ final class ERPModel {
     }
 
     func service(_ key: String) -> ServiceInfo? { services.first { $0.key == key } }
-    func service(role: ERPServiceRole) -> ServiceInfo? { services.first { $0.identity.role == role } }
+    func service(role: StackServiceRole) -> ServiceInfo? { services.first { $0.identity.role == role } }
 
     /// The step of the running job that acts on this service (nil when no job touches it).
     func activity(for key: String) -> ServiceActivity? {
@@ -83,8 +85,8 @@ final class ERPModel {
     }
 
     /// The script reports both repos together; each panel shows only its own group.
-    func services(of group: ERPGroup) -> [ServiceInfo] { services.filter { $0.identity.group == group } }
-    func isRunning(_ group: ERPGroup) -> Bool { services(of: group).contains { $0.state != .stopped } }
+    func services(of group: StackGroup) -> [ServiceInfo] { services.filter { $0.identity.group == group } }
+    func isRunning(_ group: StackGroup) -> Bool { services(of: group).contains { $0.state != .stopped } }
 
     // MARK: Polling
 
@@ -149,18 +151,18 @@ final class ERPModel {
     }
 
     /// Stops only the given projects' services; the other project keeps running.
-    func stopAll(_ groups: [ERPGroup]) {
+    func stopAll(_ groups: [StackGroup]) {
         let keys = groups.flatMap { services(of: $0).map(\.key) }
         guard !keys.isEmpty else { return }
         run(title: String(localized: "Detener \(groups.map(\.title).formatted(.list(type: .and)))"), args: ["stop", keys.joined(separator: ",")])
     }
 
     /// S43: where one service points (`apunta-set`); a running service is rebuilt and redeployed alone.
-    func point(_ s: ServiceInfo, _ key: ERPPointing.Key, to value: String) {
+    func point(_ s: ServiceInfo, _ key: StackPointing.Key, to value: String) {
         let running = s.state != .stopped
-        let target = value == "local" ? String(localized: "Local") : ERPPointing.short(value)
+        let target = value == "local" ? String(localized: "Local") : StackPointing.short(value)
         run(title: String(localized: "\(s.name) apunta a \(target)"),
-            args: ERPPointing.arguments(service: s.key, key: key, value: value, running: running))
+            args: StackPointing.arguments(service: s.key, key: key, value: value, running: running))
     }
 
     /// `compilar-para` (S28): builds wars for a destination into runtime/compilados; local runs stay as they are.
@@ -172,7 +174,7 @@ final class ERPModel {
     }
 
     private func label(_ keys: [String]) -> String {
-        if let g = [ERPGroup.erp, .movil].first(where: { Set(keys) == Set(services(of: $0).map(\.key)) }) { return g.title }
+        if let g = [StackGroup.main, .movil].first(where: { Set(keys) == Set(services(of: $0).map(\.key)) }) { return g.title }
         return keys.compactMap { service($0)?.name ?? $0 }.joined(separator: ", ")
     }
 

@@ -2,7 +2,7 @@ import Foundation
 
 /// The war of one ERP service (levantar-local.sh svc table): the one in target/, the copy deployed in
 /// runtime/instances/<svc>/webapps, where each points and what is inconsistent between them (S27).
-nonisolated struct ERPWarReport: Sendable {
+nonisolated struct StackWarReport: Sendable {
     let target: BuildArtifact?
     let deployed: BuildArtifact?
     let endpoints: [ArtifactEndpoint]
@@ -16,7 +16,7 @@ nonisolated struct ERPWarReport: Sendable {
     var services: [ArtifactEndpoint] { endpoints.filter { $0.raw.role == .service } }
 }
 
-nonisolated enum ERPArtifacts {
+nonisolated enum StackArtifacts {
     /// Plain service facts (from ServiceInfo) so the rules stay testable without the launcher.
     struct Service: Sendable {
         let key: String
@@ -53,7 +53,7 @@ nonisolated enum ERPArtifacts {
     }
 
     static func report(_ s: Service, target: BuildArtifact?, deployed: BuildArtifact?, ctx: LocalContext,
-                       others: [(name: String, builtFor: EndpointClassifier.Target)]) -> ERPWarReport {
+                       others: [(name: String, builtFor: EndpointClassifier.Target)]) -> StackWarReport {
         let te = EndpointClassifier.classify(target?.inspection.endpoints ?? [], ctx)
         let de = EndpointClassifier.classify(deployed?.inspection.endpoints ?? [], ctx)
         let builtFor = EndpointClassifier.target(te)
@@ -97,7 +97,7 @@ nonisolated enum ERPArtifacts {
                   let root = ctx.tomcatToServer[seg], root != "/" + seg else { continue }
             w.append(String(localized: "\(e.key) usa /\(seg), pero en el servidor ese war vive en \(root) (jboss-web.xml)."))
         }
-        return ERPWarReport(target: target, deployed: deployed, endpoints: te, deployedEndpoints: de, builtFor: builtFor, warnings: w)
+        return StackWarReport(target: target, deployed: deployed, endpoints: te, deployedEndpoints: de, builtFor: builtFor, warnings: w)
     }
 
     struct Difference: Hashable { let key: String; let target: String; let deployed: String }

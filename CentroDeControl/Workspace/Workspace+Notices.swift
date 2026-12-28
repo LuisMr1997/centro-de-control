@@ -21,25 +21,25 @@ extension Workspace {
             let r = allRunnables.first { $0.androidPackage == pkg }
             notices.scan(path: session.logPath, project: r.flatMap(owner), label: r?.name ?? pkg)
         }
-        watchERP()
+        watchStack()
         watchFailedJobs()
     }
 
-    private func watchERP() {
-        for svc in erp.services {
-            let erpProject = self.erpProject(for: svc.identity.group)
-            if svc.state != .stopped { notices.scan(path: svc.log, project: erpProject, label: svc.name) }
+    private func watchStack() {
+        for svc in stack.services {
+            let stackProject = self.stackProject(for: svc.identity.group)
+            if svc.state != .stopped { notices.scan(path: svc.log, project: stackProject, label: svc.name) }
             let before = lastServiceStates[svc.key]
             if svc.state == .error, before != .error {
-                notices.post(key: "erp|\(svc.key)|error", project: erpProject, title: String(localized: "\(svc.name) no arrancó"),
+                notices.post(key: "erp|\(svc.key)|error", project: stackProject, title: String(localized: "\(svc.name) no arrancó"),
                              detail: NoticeCenter.lastError(in: svc.log) ?? String(localized: "Revisa su catalina.out"), severity: .error)
             }
             lastServiceStates[svc.key] = svc.state
         }
-        if let up = erp.oracleUp {
-            if !up, lastOracle != false, let d = erp.snapshot?.deps {
-                notices.post(key: "erp|oracle", project: erpProject(for: .erp), title: String(localized: "Oracle no responde"),
-                             detail: String(localized: "\(d.oracleHost):\(d.oraclePort) (\(erp.snapshot?.db ?? "")) · ¿VPN o red interna?"), severity: .error)
+        if let up = stack.oracleUp {
+            if !up, lastOracle != false, let d = stack.snapshot?.deps {
+                notices.post(key: "erp|oracle", project: stackProject(for: .main), title: String(localized: "Oracle no responde"),
+                             detail: String(localized: "\(d.oracleHost):\(d.oraclePort) (\(stack.snapshot?.db ?? "")) · ¿VPN o red interna?"), severity: .error)
             }
             lastOracle = up
         }
@@ -50,12 +50,12 @@ extension Workspace {
         var finished: [(Job, Project?)] = jobs.compactMap { id, j in
             (j, allRunnables.first { $0.id == id }.flatMap(owner))
         }
-        if let j = erp.job {
+        if let j = stack.job {
             // a script action belongs to the mobile repo only when it touches nothing but its services
             let keys = (j.args.dropFirst(2).first ?? "").split(separator: ",").map(String.init)
-            let known = erp.identities
+            let known = stack.identities
             let mobile = !keys.isEmpty && keys.allSatisfy { known.group(of: $0) == .movil }
-            finished.append((j, erpProject(for: mobile ? .movil : .erp)))
+            finished.append((j, stackProject(for: mobile ? .movil : .main)))
         }
         for (j, p) in finished where !j.running && !notifiedJobs.contains(j.id) {
             notifiedJobs.insert(j.id)

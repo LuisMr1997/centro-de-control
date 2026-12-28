@@ -95,15 +95,15 @@ struct WebPanel: View {
             } else if tab == 2, isNode {
                 // S44: every http/https/fetch call of the Node process (hook loaded by the app) with its full URL
                 let out = ProcessManager.outboundLogPath(for: runnable.id)
-                OutboundView(tailer: ws.erp.outboundTailer(for: out),
+                OutboundView(tailer: ws.stack.outboundTailer(for: out),
                              missingHint: String(localized: "Levántalo desde el Centro de Control y aquí verás cada llamada que hace a otros servicios (http, https y fetch) con su URL, cabeceras y bodies. Lo que pide el navegador sale en sus herramientas de desarrollo, no aquí."))
                     .id(out + "#salientes")
             } else if showFailure, state == .stopped, ws.ended[runnable.id] != nil {
                 let prev = ProcessManager.prevLogPath(for: runnable.id)
-                LogPane(tailer: ws.erp.tailer(for: prev), missingHint: String(localized: "No quedó salida del fallo."))
+                LogPane(tailer: ws.stack.tailer(for: prev), missingHint: String(localized: "No quedó salida del fallo."))
                     .id(prev)
             } else {
-                LogPane(tailer: ws.erp.tailer(for: ws.logPath(runnable)),
+                LogPane(tailer: ws.stack.tailer(for: ws.logPath(runnable)),
                         missingHint: String(localized: "Levántalo desde aquí y su salida aparecerá en esta vista."))
                     .id(ws.logPath(runnable))
             }

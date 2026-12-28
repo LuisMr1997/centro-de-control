@@ -49,11 +49,11 @@ struct AndroidPanel: View {
                 ActivityView(job: job)
             } else if tab == 2, let session = ws.logcat(for: runnable) {
                 // S44: the app's own OkHttp log (HttpLoggingInterceptor) as one line per call with its full URL
-                OutboundView(tailer: ws.erp.outboundTailer(for: session.logPath, logcat: true),
+                OutboundView(tailer: ws.stack.outboundTailer(for: session.logPath, logcat: true),
                              missingHint: String(localized: "Salen del log de OkHttp de la app (HttpLoggingInterceptor en nivel BODY)."))
                     .id(session.logPath + "#salientes")
             } else if let session = ws.logcat(for: runnable) {
-                LogPane(tailer: ws.erp.tailer(for: session.logPath)).id(session.logPath)
+                LogPane(tailer: ws.stack.tailer(for: session.logPath)).id(session.logPath)
             } else {
                 ContentUnavailableView("Sin dispositivo", systemImage: "iphone.slash",
                                        description: Text("El logcat sale del dispositivo: conecta la pocket por USB (depuración USB activa) o abre un emulador."))

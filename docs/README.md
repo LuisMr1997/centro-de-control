@@ -13,4 +13,4 @@ Centro de Control is a native macOS app (SwiftUI, Swift 6, macOS 15 or later) th
 
 The user interface is written in Spanish and translated to English. These guides quote the Spanish labels, with the meaning next to them when it is not obvious.
 
-Paths such as `CentroDeControl/Discovery/ProjectScanner.swift` are relative to the repository root. "ERP" in type and file names is historical: it refers to the [full-stack launcher](launcher-contract.md#full-stack-launcher) integration.
+Paths such as `CentroDeControl/Discovery/ProjectScanner.swift` are relative to the repository root. The `Stack` prefix in type and file names refers to the [full-stack launcher](launcher-contract.md#full-stack-launcher) integration.

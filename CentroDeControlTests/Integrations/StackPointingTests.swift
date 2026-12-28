@@ -3,7 +3,7 @@ import Testing
 @testable import Centro_de_Control
 
 /// S43: «Apunta a» per ERP service (launcher `apunta-set`, `json` key `apunta`).
-struct ERPPointingTests {
+struct StackPointingTests {
     @MainActor private func snapshot(_ services: String) throws -> Snapshot {
         let json = """
         {"script":"/s","db":"database_local","services":[\(services)],
@@ -36,31 +36,31 @@ struct ERPPointingTests {
         let lan = Destination(id: "p109", name: "Pruebas 109", values: ["backend": "http://192.168.1.109:8081/erp-back",
                                                                         "notifications": "http://192.168.1.109:8081/app-notificacion"], confirmed: true)
         let current = ServicePointing(rest: "http://10.0.0.5:8080/erp-back", notif: "")
-        let rest = ERPPointing.options(.rest, current: current, destinations: [local, wildflyHere, lan])
+        let rest = StackPointing.options(.rest, current: current, destinations: [local, wildflyHere, lan])
         #expect(rest.map(\.title) == ["Local (esta Mac)", "Pruebas 109 · 192.168.1.109:8081/erp-back", "10.0.0.5:8080/erp-back"])
         #expect(rest.map(\.value) == ["local", "http://192.168.1.109:8081/erp-back", "http://10.0.0.5:8080/erp-back"])
         #expect(rest.map(\.selected) == [false, false, true])
-        let notif = ERPPointing.options(.notif, current: current, destinations: [local, lan])
+        let notif = StackPointing.options(.notif, current: current, destinations: [local, lan])
         #expect(notif.map(\.value) == ["local", "http://192.168.1.109:8081/app-notificacion"])
         #expect(notif.map(\.selected) == [true, false])
     }
 
     @Test("arguments: apunta-set, with --levantar only when the service runs")
     func arguments() {
-        #expect(ERPPointing.arguments(service: "web", key: .rest, value: "http://h:1/erp-back", running: true)
+        #expect(StackPointing.arguments(service: "web", key: .rest, value: "http://h:1/erp-back", running: true)
                 == ["apunta-set", "web", "rest", "http://h:1/erp-back", "--levantar"])
-        #expect(ERPPointing.arguments(service: "tareas", key: .notif, value: "local", running: false)
+        #expect(StackPointing.arguments(service: "tareas", key: .notif, value: "local", running: false)
                 == ["apunta-set", "tareas", "notif", "local"])
     }
 
     @Test("URL typed by hand: same rule as the launcher")
     func validURL() {
-        #expect(ERPPointing.isValid("http://192.168.1.109:8081/erp-back"))
-        #expect(ERPPointing.isValid("https://h/erp"))
-        #expect(!ERPPointing.isValid("192.168.1.109:8081"))
-        #expect(!ERPPointing.isValid("http://"))
-        #expect(!ERPPointing.isValid("http://h /x"))
-        #expect(!ERPPointing.isValid("http://h/#x"))
+        #expect(StackPointing.isValid("http://192.168.1.109:8081/erp-back"))
+        #expect(StackPointing.isValid("https://h/erp"))
+        #expect(!StackPointing.isValid("192.168.1.109:8081"))
+        #expect(!StackPointing.isValid("http://"))
+        #expect(!StackPointing.isValid("http://h /x"))
+        #expect(!StackPointing.isValid("http://h/#x"))
     }
 
     @Test("apunta-set --levantar shows the reload steps on its service; without it, nothing")

@@ -2,7 +2,7 @@ import Foundation
 
 nonisolated enum RunnableKind: Hashable, Sendable {
     /// Local ERP stack driven by docs_lm/levantar-local.sh; each repo owns only its group of services.
-    case erp(script: String, group: ERPGroup)
+    case stack(script: String, group: StackGroup)
     /// Node app with a dev/start script (Vite, Next, Nest, Angular...).
     case web(manager: String, scripts: [String])
     /// Expo / React Native app: Metro + device logcat. `launcher` = repo's own docs_lm/run.sh.
@@ -25,7 +25,7 @@ nonisolated struct Runnable: Identifiable, Hashable, Sendable {
 
     var kindTag: String {
         switch kind {
-        case .erp: "erp"
+        case .stack: "erp"
         case .web: "web"
         case .mobileJS: "mobile"
         case .android: "android"
@@ -37,7 +37,7 @@ nonisolated struct Runnable: Identifiable, Hashable, Sendable {
 
     var kindLabel: String {
         switch kind {
-        case .erp(_, let g): String(localized: "\(g.title) local")
+        case .stack(_, let g): String(localized: "\(g.title) local")
         case .web(let manager, _): "Web · \(manager)"
         case .mobileJS(let fw, _, _): fw == "expo" ? "Expo" : "React Native"
         case .android(_, _, let legacy): legacy ? String(localized: "Android (legado)") : "Android"
@@ -49,7 +49,7 @@ nonisolated struct Runnable: Identifiable, Hashable, Sendable {
 
     var icon: String {
         switch kind {
-        case .erp: "server.rack"
+        case .stack: "server.rack"
         case .web: "globe"
         case .mobileJS: "iphone.gen3"
         case .android: "apps.iphone"

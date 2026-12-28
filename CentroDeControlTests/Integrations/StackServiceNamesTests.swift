@@ -3,7 +3,7 @@ import Testing
 @testable import Centro_de_Control
 
 /// S12: the names of the full-stack launcher's modules come from its `json` snapshot, never from the app.
-struct ERPSnapshotRolesTests {
+struct StackSnapshotRolesTests {
     @MainActor private func snapshot(_ services: [String], extra: String = "", deps: String = "") throws -> Snapshot {
         let json = """
         {"script":"/s","db":"database_local",\(extra)"services":[\(services.joined(separator: ","))],
@@ -23,8 +23,8 @@ struct ERPSnapshotRolesTests {
                               service("web", "app-web"), service("tareas", "app-tareas")])
         let ids = s.services.map(\.identity)
         #expect(ids.map(\.role) == [.backend, .notifications, .mobile, .frontend, .jobs])
-        #expect(ERPDestinationLauncher.services(of: .erp, known: ids) == ["rest", "notif", "web", "tareas"])
-        #expect(ERPDestinationLauncher.services(of: .movil, known: ids) == ["movil"])
+        #expect(StackDestinationLauncher.services(of: .main, known: ids) == ["rest", "notif", "web", "tareas"])
+        #expect(StackDestinationLauncher.services(of: .movil, known: ids) == ["movil"])
         #expect(s.dbProfilesDir == nil && s.deps.mobileBuildLog == nil)
     }
 
@@ -36,8 +36,8 @@ struct ERPSnapshotRolesTests {
                              extra: #""dbProfilesDir":"/r/profiles","future":[1],"#, deps: #""mobileBuildLog":"/r/pocket.log","#)
         let ids = s.services.map(\.identity)
         #expect(ids.map(\.role) == [.backend, .notifications, .mobile, .jobs, .frontend, nil])
-        #expect(ERPDestinationLauncher.services(of: .erp, known: ids) == ["api", "push", "cron", "web", "extra"])
-        #expect(ERPDestinationLauncher.services(of: .movil, known: ids) == ["pocket"])
+        #expect(StackDestinationLauncher.services(of: .main, known: ids) == ["api", "push", "cron", "web", "extra"])
+        #expect(StackDestinationLauncher.services(of: .movil, known: ids) == ["pocket"])
         #expect(ids.role(of: "cron") == .jobs && ids.group(of: "pocket") == .movil)
         #expect(ids.isJobs(module: "shop-cron") && !ids.isJobs(module: "shop-web"))
         #expect(s.dbProfilesDir == "/r/profiles" && s.deps.mobileBuildLog == "/r/pocket.log")
@@ -45,9 +45,9 @@ struct ERPSnapshotRolesTests {
 
     @Test("before the first json: contract keys; a key nobody knows belongs to no group")
     func beforeSnapshot() {
-        let none: [ERPServiceIdentity] = []
-        #expect(ERPDestinationLauncher.services(of: .erp, known: none) == ["rest", "notif", "web", "tareas"])
-        #expect(ERPDestinationLauncher.services(of: .movil, known: none) == ["movil"])
+        let none: [StackServiceIdentity] = []
+        #expect(StackDestinationLauncher.services(of: .main, known: none) == ["rest", "notif", "web", "tareas"])
+        #expect(StackDestinationLauncher.services(of: .movil, known: none) == ["movil"])
         #expect(none.role(of: "tareas") == .jobs && none.group(of: "movil") == .movil && none.group(of: "x") == nil)
         #expect(none.isJobs(module: "app-tareas-diarias") && !none.isJobs(module: "app-rest"))
     }
@@ -55,9 +55,9 @@ struct ERPSnapshotRolesTests {
     @Test("compile sheet: the first json adds the services it did not know, keeps what the user unticked")
     func reselect() {
         let old = ["rest", "notif", "web", "tareas"]
-        #expect(ERPDestinationLauncher.reselect(["rest", "web"], from: old, to: old) == ["rest", "web"])
-        #expect(ERPDestinationLauncher.reselect(["rest", "web"], from: old, to: ["rest", "notif", "cron"]) == ["rest", "cron"])
-        #expect(ERPDestinationLauncher.reselect([], from: [], to: ["api"]) == ["api"])
+        #expect(StackDestinationLauncher.reselect(["rest", "web"], from: old, to: old) == ["rest", "web"])
+        #expect(StackDestinationLauncher.reselect(["rest", "web"], from: old, to: ["rest", "notif", "cron"]) == ["rest", "cron"])
+        #expect(StackDestinationLauncher.reselect([], from: [], to: ["api"]) == ["api"])
     }
 
     @Test("detection reason names the service the launcher reported on that port")
@@ -74,7 +74,7 @@ struct ERPSnapshotRolesTests {
 }
 
 /// S12: the launcher's repos, database profiles and wars are found without knowing any folder name.
-struct ERPServiceNamesTests {
+struct StackServiceNamesTests {
     let scratch = ScratchFolder("erp-names")
 
     @Test("a repo with the launcher file is the main one, a link to it is the mobile one, whatever the folders are called")
@@ -85,13 +85,13 @@ struct ERPServiceNamesTests {
         try FileManager.default.createSymbolicLink(atPath: scratch.path + "/pocket/docs_lm/levantar-local.sh",
                                                    withDestinationPath: "../../\(old)/docs_lm/levantar-local.sh")
         let main = scratch.path + "/" + old, mobile = scratch.path + "/pocket"
-        #expect(ERPGroup.of(repo: main) == .erp && ERPGroup.of(repo: mobile) == .movil && ERPGroup.of(repo: scratch.path) == .erp)
-        for (repo, want) in [(main, ERPGroup.erp), (mobile, .movil)] {
+        #expect(StackGroup.of(repo: main) == .main && StackGroup.of(repo: mobile) == .movil && StackGroup.of(repo: scratch.path) == .main)
+        for (repo, want) in [(main, StackGroup.main), (mobile, .movil)] {
             let p = ProjectScanner.project(at: repo, env: scratch.path, group: "g")
-            guard case .erp(let real, let group)? = p.runnables.first?.kind else { Issue.record("no launcher in \(repo)"); continue }
+            guard case .stack(let real, let group)? = p.runnables.first?.kind else { Issue.record("no launcher in \(repo)"); continue }
             #expect(group == want && URL(fileURLWithPath: real).resolvingSymlinksInPath() == URL(fileURLWithPath: script).resolvingSymlinksInPath())
         }
-        #expect(ERPGroup.mobileRepos(script: script) == [mobile])
+        #expect(StackGroup.mobileRepos(script: script) == [mobile])
     }
 
     // MARK: Database profiles
@@ -107,10 +107,10 @@ struct ERPServiceNamesTests {
             "profiles/database_far.properties": "jdbc.url=jdbc:oracle:thin:U/P@10.0.0.3:1521:db3\n",
         ], under: "main")
         let root = scratch.path + "/main"
-        #expect(ERPDestinationLauncher.profilesDir(declared: nil, erpRoot: root) == root + "/data/" + props)
-        #expect(ERPDestinationLauncher.profilesDir(declared: root + "/profiles", erpRoot: root) == root + "/profiles")
-        #expect(ERPDestinationLauncher.profilesDir(declared: root + "/missing", erpRoot: root) == root + "/data/" + props)
-        #expect(ERPDestinationLauncher.profilesDir(declared: nil, erpRoot: root + "/profiles") == nil)
+        #expect(StackDestinationLauncher.profilesDir(declared: nil, stackRoot: root) == root + "/data/" + props)
+        #expect(StackDestinationLauncher.profilesDir(declared: root + "/profiles", stackRoot: root) == root + "/profiles")
+        #expect(StackDestinationLauncher.profilesDir(declared: root + "/missing", stackRoot: root) == root + "/data/" + props)
+        #expect(StackDestinationLauncher.profilesDir(declared: nil, stackRoot: root + "/profiles") == nil)
     }
 
     // MARK: Wars
@@ -124,13 +124,13 @@ struct ERPServiceNamesTests {
     func latestWars() {
         let all = [war("/m/api/target/a.war", "api", 1), war("/m/api/target/b.war", "api", 5), war("/m/tools/target/t.war", "tools", 3),
                    war("/m/pocket/target/p.war", "pocket", 4), war("/other/api/target/z.war", "api", 9)]
-        func latest(_ group: ERPGroup, _ services: [ERPServiceIdentity]) -> [String] {
-            DestinationScan.latestArtifacts(root: "/m", mode: .erpLauncher(script: "/m/s"), group: group, artifacts: all, services: services).map(\.name)
+        func latest(_ group: StackGroup, _ services: [StackServiceIdentity]) -> [String] {
+            DestinationScan.latestArtifacts(root: "/m", mode: .stackLauncher(script: "/m/s"), group: group, artifacts: all, services: services).map(\.name)
         }
-        let known: [ERPServiceIdentity] = [.init(key: "rest", name: "api"), .init(key: "movil", name: "pocket")]
-        #expect(latest(.erp, known) == ["b.war"])
+        let known: [StackServiceIdentity] = [.init(key: "rest", name: "api"), .init(key: "movil", name: "pocket")]
+        #expect(latest(.main, known) == ["b.war"])
         #expect(latest(.movil, known) == ["p.war"])
-        #expect(latest(.erp, []) == ["b.war", "p.war", "t.war"])
+        #expect(latest(.main, []) == ["b.war", "p.war", "t.war"])
     }
 
     // MARK: Guard

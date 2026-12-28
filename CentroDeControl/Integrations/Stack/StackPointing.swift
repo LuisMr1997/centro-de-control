@@ -5,18 +5,18 @@ nonisolated struct ServicePointing: Codable, Hashable, Sendable {
     var rest: String
     var notif: String
 
-    func value(_ key: ERPPointing.Key) -> String { key == .rest ? rest : notif }
+    func value(_ key: StackPointing.Key) -> String { key == .rest ? rest : notif }
 
     /// «Local» or the URL without its scheme («192.168.1.109:8081/erp-back»).
-    func label(_ key: ERPPointing.Key) -> String {
+    func label(_ key: StackPointing.Key) -> String {
         let v = value(key)
-        return v.isEmpty ? String(localized: "Local") : ERPPointing.short(v)
+        return v.isEmpty ? String(localized: "Local") : StackPointing.short(v)
     }
 }
 
 /// Menu options and launcher arguments of «Apunta a» per ERP service (`apunta-set`). The launcher keeps the
 /// choice in docs_lm/apunta.env and writes it into that service's config on every local build.
-nonisolated enum ERPPointing {
+nonisolated enum StackPointing {
     enum Key: String, CaseIterable, Sendable {
         case rest, notif
 

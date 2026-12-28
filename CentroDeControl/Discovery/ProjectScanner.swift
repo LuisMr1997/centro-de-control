@@ -63,7 +63,7 @@ nonisolated enum ProjectScanner {
             return RecipeCatalog.shared.recipe(id)?.language != rootLanguage
         }
         // the ERP launcher builds and deploys every Java module of its repo
-        if runnables.contains(where: { if case .erp = $0.kind { true } else { false } }) {
+        if runnables.contains(where: { if case .stack = $0.kind { true } else { false } }) {
             runnables.removeAll { if case .recipe(let id) = $0.kind { RecipeCatalog.shared.recipe(id)?.language == "Java" } else { false } }
         }
         // an Expo/RN app's android/ folder is the same app: keep only the JS runnable
@@ -87,7 +87,7 @@ nonisolated enum ProjectScanner {
             // the mobile repo keeps a symlink to the main one's launcher (one script), but each repo only drives its own services
             let real = (try? fm.destinationOfSymbolicLink(atPath: script))
                 .map { URL(fileURLWithPath: $0, relativeTo: URL(fileURLWithPath: dir + "/docs_lm/")).standardizedFileURL.path } ?? script
-            return Runnable(path: dir, name: name, kind: .erp(script: real, group: .of(launcher: script)))
+            return Runnable(path: dir, name: name, kind: .stack(script: real, group: .of(launcher: script)))
         }
         if let pkg = json(dir + "/package.json") {
             let deps = ((pkg["dependencies"] as? [String: Any]) ?? [:])

@@ -5,7 +5,7 @@ import Observation
 /// `Workspace+*.swift` extensions; this file holds the state and the polling loops that refresh it.
 @Observable
 final class Workspace {
-    let erp: ERPModel
+    let stack: StackModel
 
     /// Folder whose subfolders are the environments (~/Developer).
     var envHome: String {
@@ -74,8 +74,8 @@ final class Workspace {
     @ObservationIgnored var system = SystemState()
     @ObservationIgnored private var started = false
 
-    init(erp: ERPModel) {
-        self.erp = erp
+    init(stack: StackModel) {
+        self.stack = stack
         (envHome, extraEnvs) = EnvironmentSettings.load()
         selectedEnv = UserDefaults.standard.string(forKey: "selectedEnv")
         selectedProject = UserDefaults.standard.string(forKey: "selectedProject")
@@ -101,7 +101,7 @@ final class Workspace {
     func start() {
         guard !started else { return }
         started = true
-        erp.startPolling()
+        stack.startPolling()
         Task {   // agents (re-detected: new installs show up alone), then their accounts' usage; every 5 minutes
             while !Task.isCancelled {
                 await tools.detectAgents()
@@ -126,7 +126,7 @@ final class Workspace {
         Task {
             while true {
                 await devices.refresh()
-                await devices.ensurePocketTunnels(erp)
+                await devices.ensurePocketTunnels(stack)
                 await devices.refreshInstalledApps(packages: androidPackages)
                 await refreshOnNetworkChange()
                 try? await Task.sleep(for: .seconds(5))
@@ -153,9 +153,9 @@ final class Workspace {
         if catalogs != launchers { launchers = catalogs }
         detectNew(found)
         // the ERP launcher comes from the scan, not from a path fixed to one Mac
-        if !erp.scriptExists, let script = found.lazy.flatMap(\.runnables).compactMap({ r -> String? in
-            if case .erp(let s, _) = r.kind { return s } else { return nil } }).first {
-            erp.scriptPath = script
+        if !stack.scriptExists, let script = found.lazy.flatMap(\.runnables).compactMap({ r -> String? in
+            if case .stack(let s, _) = r.kind { return s } else { return nil } }).first {
+            stack.scriptPath = script
         }
         if let e = selectedEnv, !envs.contains(where: { $0.path == e }) { selectedEnv = nil }
         scanning = false

@@ -83,13 +83,13 @@ nonisolated struct ConfigSource: Hashable, Sendable {
 
 /// How a destination reaches a project: the ERP launcher contract, Gradle -P flags or writing its files.
 nonisolated enum ApplyMode: Hashable, Sendable {
-    case erpLauncher(script: String)
+    case stackLauncher(script: String)
     case gradle
     case files
 
     var label: String {
         switch self {
-        case .erpLauncher: String(localized: "launcher del ERP (compilar-para)")
+        case .stackLauncher: String(localized: "launcher del ERP (compilar-para)")
         case .gradle: String(localized: "Gradle con -P (gradle.properties no se toca)")
         case .files: String(localized: "escribe las claves en sus archivos")
         }
@@ -102,7 +102,7 @@ nonisolated enum ConfigSources {
 
     static func mode(root: String) -> ApplyMode {
         let script = root + "/docs_lm/levantar-local.sh"
-        if FileManager.default.fileExists(atPath: script) { return .erpLauncher(script: (script as NSString).resolvingSymlinksInPath) }
+        if FileManager.default.fileExists(atPath: script) { return .stackLauncher(script: (script as NSString).resolvingSymlinksInPath) }
         if isAndroid(root) { return .gradle }
         return .files
     }

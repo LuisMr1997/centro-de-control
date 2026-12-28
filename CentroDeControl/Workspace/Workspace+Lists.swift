@@ -15,7 +15,7 @@ extension Workspace {
 
     func isRunning(_ p: Project) -> Bool {
         p.runnables.contains { r in
-            if case .erp(_, let g) = r.kind { return erp.isRunning(g) }
+            if case .stack(_, let g) = r.kind { return stack.isRunning(g) }
             if case .compose(let f) = r.kind { return composeRunning?.contains(f) == true }
             return states[r.id]?.isRunning == true || devices.appPids[r.id] != nil
         }
@@ -73,7 +73,7 @@ extension Workspace {
         for p in projects {
             var roots: [Int32] = []
             for r in p.runnables {
-                if case .erp(_, let g) = r.kind { roots += erp.services(of: g).compactMap(\.pid); continue }
+                if case .stack(_, let g) = r.kind { roots += stack.services(of: g).compactMap(\.pid); continue }
                 switch states[r.id] ?? .stopped {
                 case .managed(let pid, let pids, _): roots += [pid] + pids
                 case .external(let pids, _): roots += pids

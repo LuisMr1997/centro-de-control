@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(Workspace.self) private var ws
-    @Environment(ERPModel.self) private var model
+    @Environment(StackModel.self) private var model
     @State private var path = ""
     @State private var home = ""
     @State private var extras: [String] = []
@@ -14,7 +14,7 @@ struct SettingsView: View {
             extraEnvironmentsSection
             terminalSection
             recipesSection
-            erpSection
+            stackSection
         }
         .formStyle(.grouped)
         .frame(width: 640, height: 680)
@@ -127,12 +127,12 @@ struct SettingsView: View {
         }
     }
 
-    private var erpSection: some View {
+    private var stackSection: some View {
         Section("ERP local") {
             TextField("Script levantar-local.sh", text: $path)
             HStack {
                 Button("Guardar") { model.scriptPath = NSString(string: path).expandingTildeInPath }
-                Button("Restaurar") { path = ERPModel.defaultScript }
+                Button("Restaurar") { path = StackModel.defaultScript }
                 Spacer()
                 Text(FileManager.default.isReadableFile(atPath: NSString(string: path).expandingTildeInPath)
                      ? "✔ existe" : "✘ no existe")

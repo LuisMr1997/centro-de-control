@@ -7,9 +7,9 @@ nonisolated enum DestinationScan {
     /// the reason, environments with their files, proposed destinations. Reads the repo only; nothing is stored.
     static func detect(root: String, context c: DestinationContext = DestinationContext(), fileEnvironments: [String: String] = [:]) -> DestinationDetection {
         var mode = ConfigSources.mode(root: root)
-        if let s = c.erpScript, c.group != nil { mode = .erpLauncher(script: s) }
+        if let s = c.stackScript, c.group != nil { mode = .stackLauncher(script: s) }
         var sources = ConfigSources.collect(root: root, recipeFiles: c.recipeFiles)
-        if case .erpLauncher = mode {
+        if case .stackLauncher = mode {
             // the ERP's own generated configs (ERP*Config.properties): the launcher owns them, the app only reads
             sources = sources.filter { ($0.file as NSString).lastPathComponent.hasPrefix("ERP") || $0.format == .pom }
         }
@@ -29,7 +29,7 @@ nonisolated enum DestinationScan {
                                            current: ConfigText.mask(pair.value)))
             }
         }
-        if case .erpLauncher = mode {
+        if case .stackLauncher = mode {
             detected.append(KeyBinding(file: "docs_lm/levantar-local.sh", key: "DB_PROPS", role: .database,
                                        reason: String(localized: "perfil de BD del launcher (--db)"), current: c.db ?? ""))
         }
@@ -54,15 +54,15 @@ nonisolated enum DestinationScan {
         let latest = latestArtifacts(root: d.root, mode: d.mode, group: c.group, artifacts: c.artifacts, services: c.services)
         var input = DestinationSeeder.Input(bindings: bindings, sources: d.sources, local: c.local,
                                             artifacts: latest.map { ($0.name, $0.inspection) },
-                                            manifests: c.compiledJSON ?? c.erpScript.map(ERPDestinationLauncher.compiledOnDisk) ?? [],
+                                            manifests: c.compiledJSON ?? c.stackScript.map(StackDestinationLauncher.compiledOnDisk) ?? [],
                                             ctx: c.ctx, hints: c.hints)
         input.fileEnvironments = fileEnvironments
         if case .files = d.mode { input.loopbackIsLocal = true }
-        if let dir = c.profilesDir { input.dbProfile = { url in Endpoint.parse(url).flatMap { ERPDestinationLauncher.dbProfile(matching: $0, profilesDir: dir) } } }
+        if let dir = c.profilesDir { input.dbProfile = { url in Endpoint.parse(url).flatMap { StackDestinationLauncher.dbProfile(matching: $0, profilesDir: dir) } } }
         return input
     }
 
-    static let erpRequired: [String: DestinationRole] = ["url.erp.rest": .backend, "url.erp.notificacion": .notifications,
+    static let stackRequired: [String: DestinationRole] = ["url.erp.rest": .backend, "url.erp.notificacion": .notifications,
                                                          "modo.produccion": .production]
 
     static func load(root: String, context c: DestinationContext) -> DestinationProfile {
@@ -72,7 +72,7 @@ nonisolated enum DestinationScan {
         let mode = detection.mode, sources = detection.sources
         var p = DestinationProfile(root: root, mode: mode, group: c.group, sources: sources,
                                    bindings: RoleDetector.merge(detected: detection.bindings, stored: store.bindings), store: store, hints: c.hints)
-        let erpRoot = c.erpScript.map { ((($0 as NSString).deletingLastPathComponent) as NSString).deletingLastPathComponent }
+        let stackRoot = c.stackScript.map { ((($0 as NSString).deletingLastPathComponent) as NSString).deletingLastPathComponent }
         let profilesDir = c.profilesDir
         let latest = latestArtifacts(root: root, mode: mode, group: c.group, artifacts: c.artifacts, services: c.services)
         // proposals with the user's key choices applied
@@ -102,7 +102,7 @@ nonisolated enum DestinationScan {
                 for (k, v) in DestinationSeeder.values(of: s.pairs, file: s.file, bindings: p.bindings) where p.current[k] == nil { p.current[k] = v }
             }
         }
-        if case .erpLauncher = mode, let db = c.db { p.current[DestinationRole.database.rawValue] = db }
+        if case .stackLauncher = mode, let db = c.db { p.current[DestinationRole.database.rawValue] = db }
         if case .gradle = mode {
             // S33: a device on the network reaches this Mac by its current IP, not by 127.0.0.1
             p.thisMac = AndroidDestinationBuild.thisMacDestinations(store.destinations, lan: c.lanAddresses, portMap: c.lanPortMap)
@@ -127,11 +127,11 @@ nonisolated enum DestinationScan {
             // a build with nothing to compare (no bound key inside) says nothing about where it points
             if comparable { p.latestArtifact = latest.map(\.name).joined(separator: ", ") }
         }
-        p.compiled = compiled(p, context: c, erpRoot: erpRoot, profilesDir: profilesDir)
+        p.compiled = compiled(p, context: c, stackRoot: stackRoot, profilesDir: profilesDir)
         return p
     }
 
-    static func isERP(_ mode: ApplyMode) -> Bool { if case .erpLauncher = mode { true } else { false } }
+    static func isStack(_ mode: ApplyMode) -> Bool { if case .stackLauncher = mode { true } else { false } }
 
     /// S32: destination an apk INSTALLED on a device matches. comparable = some bound key was inside the apk
     /// (false: the apk says nothing about where it points).
@@ -159,26 +159,26 @@ nonisolated enum DestinationScan {
 
     /// Bindings used when reading artifacts; the ERP database is the war's jdbc.url (profile resolved below).
     static func verificationBindings(_ p: DestinationProfile) -> [KeyBinding] {
-        guard isERP(p.mode) else { return p.bindings }
+        guard isStack(p.mode) else { return p.bindings }
         return p.bindings + [KeyBinding(file: "", key: "jdbc.url", role: .database, reason: "")]
     }
 
-    static func overridesFor(_ d: Destination, profilesDir: String?, tareas: Bool, manifest: ERPDestinationLauncher.Manifest? = nil) -> [DestinationRole: String] {
+    static func overridesFor(_ d: Destination, profilesDir: String?, tareas: Bool, manifest: StackDestinationLauncher.Manifest? = nil) -> [DestinationRole: String] {
         var o: [DestinationRole: String] = [:]
         if let profilesDir, let profile = d.value(.database), DestinationVerifier.isProfileName(profile, .database),
-           let url = ERPDestinationLauncher.jdbcURL(profile: profile, profilesDir: profilesDir) { o[.database] = url }
+           let url = StackDestinationLauncher.jdbcURL(profile: profile, profilesDir: profilesDir) { o[.database] = url }
         if tareas, let t = manifest?.valores.tareasModo { o[.production] = t ? "true" : "false" }
         return o
     }
 
     /// Newest build per stack: the group's wars in target/ (modules named like the launcher's services; every war of
     /// the repo until the launcher answers), the newest apk, the newest web bundle.
-    static func latestArtifacts(root: String, mode: ApplyMode, group: ERPGroup?, artifacts: [BuildArtifact],
-                                services: [ERPServiceIdentity] = []) -> [BuildArtifact] {
+    static func latestArtifacts(root: String, mode: ApplyMode, group: StackGroup?, artifacts: [BuildArtifact],
+                                services: [StackServiceIdentity] = []) -> [BuildArtifact] {
         let mine = artifacts.filter { $0.path.hasPrefix(root + "/") }
         switch mode {
-        case .erpLauncher:
-            let names = Set(services.filter { $0.group == group ?? .erp }.map(\.name))
+        case .stackLauncher:
+            let names = Set(services.filter { $0.group == group ?? .main }.map(\.name))
             var newest: [String: BuildArtifact] = [:]
             for a in mine where a.kind == .war {
                 let m = (a.module as NSString).lastPathComponent
@@ -194,20 +194,20 @@ nonisolated enum DestinationScan {
     }
 
     /// Builds kept per destination, each verified against its destination.
-    static func compiled(_ p: DestinationProfile, context c: DestinationContext, erpRoot: String?, profilesDir: String?) -> [CompiledForDestination] {
-        let fp = erpRoot.map { ArtifactScan.firstPartyModules($0) } ?? []
+    static func compiled(_ p: DestinationProfile, context c: DestinationContext, stackRoot: String?, profilesDir: String?) -> [CompiledForDestination] {
+        let fp = stackRoot.map { ArtifactScan.firstPartyModules($0) } ?? []
         let defaults = UserDefaults(suiteName: "destinos-compilados") ?? .standard
         switch p.mode {
-        case .erpLauncher(let script):
-            let manifests = c.compiledJSON ?? ERPDestinationLauncher.compiledOnDisk(script: script)
-            let dir = ERPDestinationLauncher.compiledDir(script: script)
+        case .stackLauncher(let script):
+            let manifests = c.compiledJSON ?? StackDestinationLauncher.compiledOnDisk(script: script)
+            let dir = StackDestinationLauncher.compiledDir(script: script)
             return manifests.compactMap { m in
                 let d = p.destination(m.destino) ?? destination(from: m)
                 var group = CompiledForDestination(id: m.destino, name: d.name, folder: dir + "/" + m.destino, created: m.creado)
                 for w in m.wars where p.group.map({ c.services.group(of: w.svc) == $0 }) ?? true {
                     guard let a = ArtifactScan.file(dir + "/" + m.destino + "/" + w.archivo, module: w.svc, firstParty: fp, defaults: defaults) else { continue }
                     // the launcher reports "" for keys a war does not carry (the notifications war has no URLs)
-                    let required = erpRequired.filter { !(w.verificado?[$0.key] ?? "").isEmpty }
+                    let required = stackRequired.filter { !(w.verificado?[$0.key] ?? "").isEmpty }
                     let v = DestinationVerifier.check(a.inspection, destination: d, bindings: verificationBindings(p), hints: p.hints,
                                                       required: required, overrides: overridesFor(d, profilesDir: profilesDir, tareas: c.services.role(of: w.svc) == .jobs, manifest: m))
                     group.items.append((a, v, w.svc))
@@ -227,7 +227,7 @@ nonisolated enum DestinationScan {
         }
     }
 
-    static func destination(from m: ERPDestinationLauncher.Manifest) -> Destination {
+    static func destination(from m: StackDestinationLauncher.Manifest) -> Destination {
         var v: [String: String] = [:]
         v[DestinationRole.backend.rawValue] = m.valores.rest
         v[DestinationRole.notifications.rawValue] = m.valores.notif

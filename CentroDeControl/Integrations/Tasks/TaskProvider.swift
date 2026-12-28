@@ -1,11 +1,11 @@
 import Foundation
 
 nonisolated enum TaskProviderKind: String, Sendable {
-    case erp, spring, nest
+    case stack = "erp", spring, nest
 
     var label: String {
         switch self {
-        case .erp: String(localized: "Tareas programadas")
+        case .stack: String(localized: "Tareas programadas")
         case .spring: "Spring @Scheduled"
         case .nest: "NestJS @Cron"
         }
@@ -48,8 +48,8 @@ extension TaskProvider {
 
 /// Picks the provider of a project: ERP repo with its launcher > Spring @Scheduled > NestJS @nestjs/schedule.
 nonisolated enum TaskProviders {
-    static func detect(path: String, erpScript: String?) -> (any TaskProvider)? {
-        if let erpScript, FileManager.default.isReadableFile(atPath: erpScript) { return ERPTaskProvider(script: erpScript) }
+    static func detect(path: String, stackScript: String?) -> (any TaskProvider)? {
+        if let stackScript, FileManager.default.isReadableFile(atPath: stackScript) { return StackTaskProvider(script: stackScript) }
         if SpringScheduledProvider.applies(to: path) { return SpringScheduledProvider(root: path) }
         if NestCronProvider.applies(to: path) { return NestCronProvider(root: path) }
         return nil

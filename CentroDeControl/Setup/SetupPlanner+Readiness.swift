@@ -7,7 +7,7 @@ extension SetupPlanner {
     nonisolated static let buildOutputs: Set<String> = ["target", "build", "obj", "bin", "out", "dist", ".build"]
 
     nonisolated static func blocking(_ p: Project, _ r: Runnable, dockerUp: Bool? = nil) -> [SetupStep] {
-        if case .erp = r.kind { return [] }   // its own levantar-local.sh prepares and builds
+        if case .stack = r.kind { return [] }   // its own levantar-local.sh prepares and builds
         let plan = plan(p, only: r, dockerUp: dockerUp)
         let fm = FileManager.default
         // the env templates of a folder are alternatives/layers (.env, .env.local, .env.development.local…):

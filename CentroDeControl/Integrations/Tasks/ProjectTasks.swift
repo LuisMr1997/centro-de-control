@@ -35,9 +35,9 @@ final class ProjectTasks {
     var turningOff: [ScheduledTask] { tasks.filter { edits[$0.id] == false } }
 
     /// Chooses the provider off the main thread (file walks) and loads once.
-    func detect(path: String, erpScript: String?) async {
+    func detect(path: String, stackScript: String?) async {
         guard !detected else { return }
-        provider = await Task.detached(priority: .utility) { TaskProviders.detect(path: path, erpScript: erpScript) }.value
+        provider = await Task.detached(priority: .utility) { TaskProviders.detect(path: path, stackScript: stackScript) }.value
         detected = true
         await refresh()
     }
@@ -93,9 +93,9 @@ final class TaskCenter {
     }
 
     /// The ERP launcher is known up front: no scan needed.
-    func erpStore(script: String) -> ProjectTasks {
+    func stackStore(script: String) -> ProjectTasks {
         let s = store("erp|" + script)
-        s.use(ERPTaskProvider(script: script))
+        s.use(StackTaskProvider(script: script))
         return s
     }
 }

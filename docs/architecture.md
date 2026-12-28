@@ -10,7 +10,7 @@ Everything is under [`CentroDeControl/`](../CentroDeControl).
 
 | Folder | Responsibility |
 | --- | --- |
-| [`App/`](../CentroDeControl/App) | Entry point ([`AppMain.swift`](../CentroDeControl/App/AppMain.swift)), the scenes ([`ERPControlApp.swift`](../CentroDeControl/App/ERPControlApp.swift): main window, menu bar extra, Settings) and the menu bar content. |
+| [`App/`](../CentroDeControl/App) | Entry point ([`AppMain.swift`](../CentroDeControl/App/AppMain.swift)), the scenes ([`CentroDeControlApp.swift`](../CentroDeControl/App/CentroDeControlApp.swift): main window, menu bar extra, Settings) and the menu bar content. |
 | [`Workspace/`](../CentroDeControl/Workspace) | `Workspace`, the observable state of the app, and its extensions, one per concern. |
 | [`Discovery/`](../CentroDeControl/Discovery) | Finds repositories and what each one can run: scanner, nested apps, badges, Node versions, JDK and SDK locations, and the recipe engine in `Recipes/`. |
 | [`Setup/`](../CentroDeControl/Setup) | Works out what a project still needs (runtime, tools, dependencies, `.env`) and shows the setup modal that installs it. |
@@ -33,10 +33,10 @@ Everything is under [`CentroDeControl/`](../CentroDeControl).
 | [`Artifacts/`](../CentroDeControl/Integrations/Artifacts) | Finds build outputs (WAR, EAR, JAR, APK, AAB, web bundles, recipe globs) and reads which endpoints they point to. |
 | [`Compose/`](../CentroDeControl/Integrations/Compose) | Docker Compose: which stacks are up, their commands and logs. |
 | [`Destinations/`](../CentroDeControl/Integrations/Destinations) | Detects the services a project's config files point to, stores named destinations and applies or builds for them. |
-| [`ERP/`](../CentroDeControl/Integrations/ERP) | Client of the [full-stack launcher](launcher-contract.md#full-stack-launcher) (`docs_lm/levantar-local.sh`). |
 | [`Editors/`](../CentroDeControl/Integrations/Editors) | Installed code editors and which one fits a project. |
 | [`Launchers/`](../CentroDeControl/Integrations/Launchers) | The [multi-service launcher](launcher-contract.md#multi-service-launcher) contract. |
 | [`Mule/`](../CentroDeControl/Integrations/Mule) | Mule 3 apps: version, runtime download, assembly and JDBC drivers. |
+| [`Stack/`](../CentroDeControl/Integrations/Stack) | Client of the [full-stack launcher](launcher-contract.md#full-stack-launcher) (`docs_lm/levantar-local.sh`). |
 | [`Tasks/`](../CentroDeControl/Integrations/Tasks) | Scheduled tasks: Spring `@Scheduled`, NestJS cron and the full-stack launcher. |
 | [`Terminals/`](../CentroDeControl/Integrations/Terminals) | Installed terminals, and opening one in a project folder. |
 | [`Tools/`](../CentroDeControl/Integrations/Tools) | Finds helper CLIs (mise, CodexBar) and holds their install scripts. |
@@ -94,7 +94,7 @@ Everything is under [`CentroDeControl/`](../CentroDeControl).
 | --- | --- |
 | [`LauncherCatalogLoader`](../CentroDeControl/Integrations/Launchers/LauncherCatalogLoader.swift) | Asks a start script for its catalog and caches the answer per script version. |
 | [`ServiceLauncher`](../CentroDeControl/Integrations/Launchers/ServiceLauncher.swift) | Pure rules of that contract: selection, arguments, state per service. |
-| [`ERPModel`](../CentroDeControl/Integrations/ERP/ERPModel.swift) | Polls the full-stack launcher and runs one of its actions at a time. |
+| [`StackModel`](../CentroDeControl/Integrations/Stack/StackModel.swift) | Polls the full-stack launcher and runs one of its actions at a time. |
 | [`DestinationStore`](../CentroDeControl/Integrations/Destinations/DestinationStore.swift) | One JSON file per project with its destinations. Database users and passwords go to the login Keychain (`DestinationSecrets`), never to the JSON. |
 
 ## Data flow
@@ -144,8 +144,8 @@ The log view folds runs of library frames into one line, so that your own code s
 | New projects | 20 s | `Workspace.start()` |
 | Devices and installed apps | 5 s | `Workspace.start()` |
 | Agents and their quotas | 5 min | `Workspace.start()` |
-| Full-stack launcher snapshot | 4 s, or 2 s during an action | `ERPModel.startPolling()` |
-| Full-stack launcher dependencies | 15 s | `ERPModel.startPolling()` |
+| Full-stack launcher snapshot | 4 s, or 2 s during an action | `StackModel.startPolling()` |
+| Full-stack launcher dependencies | 15 s | `StackModel.startPolling()` |
 | Open log files | 0.5 s | `LogTailer.start()` |
 
 The intervals are the pause between two passes. Most values are assigned only when they changed, because every change rebuilds the menu bar menu and would close its open submenus.

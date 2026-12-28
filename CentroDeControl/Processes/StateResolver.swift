@@ -5,7 +5,7 @@ import Foundation
 nonisolated enum StateResolver {
     static func resolve(_ runnables: [Runnable], _ s: SystemState,
                         launched: (String) -> LaunchRecord? = ProcessManager.record) -> [String: RunState] {
-        let candidates = runnables.filter { if case .erp = $0.kind { false } else { true } }
+        let candidates = runnables.filter { if case .stack = $0.kind { false } else { true } }
         let byLength = candidates.sorted { $0.path.count > $1.path.count }
         var owned: [String: [Int32]] = [:]
         for proc in s.procs.values where SystemProbe.isRuntime(proc.name) && !proc.cwd.isEmpty && !isTool(proc.args) {

@@ -30,7 +30,7 @@ struct ArtifactsView: View {
                             ArtifactSection(artifact: a, endpoints: endpoints,
                                             caption: a.module == "." ? nil : a.module,
                                             builtFor: a.kind == .war || a.kind == .jar || a.kind == .ear
-                                                ? ERPArtifacts.label(EndpointClassifier.target(endpoints)) : nil)
+                                                ? StackArtifacts.label(EndpointClassifier.target(endpoints)) : nil)
                             if a.id != artifacts.last?.id { Divider() }
                         }
                     }

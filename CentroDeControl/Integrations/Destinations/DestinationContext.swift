@@ -6,10 +6,10 @@ nonisolated struct DestinationContext: Sendable {
     var ctx = LocalContext()
     /// ERP: what local runs use (backend/notifications/production/database).
     var local: [String: String] = [:]
-    var erpScript: String?
-    var group: ERPGroup?
+    var stackScript: String?
+    var group: StackGroup?
     /// Services of the launcher's last snapshot (names of the war modules, roles); empty until it answers.
-    var services: [ERPServiceIdentity] = []
+    var services: [StackServiceIdentity] = []
     /// Folder of the database profiles the launcher declares, if any.
     var dbProfilesDir: String?
     /// DB_PROPS the launcher uses now.
@@ -21,14 +21,14 @@ nonisolated struct DestinationContext: Sendable {
     var storeFolder = DestinationStore.folder
     /// Folder of the DB_PROPS profiles of the repo that holds the launcher.
     var profilesDir: String? {
-        erpScript.flatMap { s in
+        stackScript.flatMap { s in
             let root = ((s as NSString).deletingLastPathComponent as NSString).deletingLastPathComponent
-            return ERPDestinationLauncher.profilesDir(declared: dbProfilesDir, erpRoot: root)
+            return StackDestinationLauncher.profilesDir(declared: dbProfilesDir, stackRoot: root)
         }
     }
     /// `config-json` / `compilados-json` answers when the launcher has them.
-    var configJSON: ERPDestinationLauncher.ConfigFiles?
-    var compiledJSON: [ERPDestinationLauncher.Manifest]?
+    var configJSON: StackDestinationLauncher.ConfigFiles?
+    var compiledJSON: [StackDestinationLauncher.Manifest]?
     /// S33: this Mac's LAN IPv4 now (device apps get «Esta Mac <IP>» from their loopback destination).
     var lanAddresses: [String] = []
     /// S37: device port -> this Mac's port (adb reverse) for ports listening on the LAN.

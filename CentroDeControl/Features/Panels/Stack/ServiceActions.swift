@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Start/stop/open actions of one service (row context menu and menu bar).
 struct ServiceActions: View {
-    @Environment(ERPModel.self) private var model
+    @Environment(StackModel.self) private var model
     let service: ServiceInfo
 
     var body: some View {

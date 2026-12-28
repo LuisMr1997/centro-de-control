@@ -64,7 +64,7 @@ extension Workspace {
         if jobs[r.id]?.running == false { jobs[r.id] = nil }
     }
 
-    func tailer(for path: String) -> LogTailer { erp.tailer(for: path) }
+    func tailer(for path: String) -> LogTailer { stack.tailer(for: path) }
 
     /// [onFinish] always runs: with code nil when another job of [r] is running and this one cannot start (S50 m2).
     func runJob(_ r: Runnable, title: String, command: String, env: [String: String] = [:], onFinish: ((JobEnd) -> Void)? = nil) {
@@ -79,13 +79,13 @@ extension Workspace {
     /// Stops everything the given projects have running: ERP via its script, compose stacks, Android apps, processes.
     func stopEverything(in list: [Project]) {
         // the main stack and the mobile backend are separate projects: stop only the selected ones, in a single script call
-        var erpGroups: [ERPGroup] = []
-        defer { if !erpGroups.isEmpty { erp.stopAll(erpGroups) } }
+        var stackGroups: [StackGroup] = []
+        defer { if !stackGroups.isEmpty { stack.stopAll(stackGroups) } }
         for p in list {
             for r in p.runnables {
                 switch r.kind {
-                case .erp(_, let g):
-                    if erp.isRunning(g) && !erpGroups.contains(g) { erpGroups.append(g) }
+                case .stack(_, let g):
+                    if stack.isRunning(g) && !stackGroups.contains(g) { stackGroups.append(g) }
                 case .compose(let f):
                     // `stop`, not `down`: the containers stay
                     if composeRunning?.contains(f) == true { runJob(r, title: "docker compose stop", command: Compose.command(f, "stop")) }

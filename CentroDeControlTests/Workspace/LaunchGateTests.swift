@@ -9,7 +9,7 @@ import Testing
     /// Whether `whenReady` runs the launch of a recipe runnable no project of the list owns, and the notice it posts.
     private func launches(_ id: String, _ catalog: RecipeCatalog) -> (ran: Bool, notices: [String]) {
         RecipeCatalog.$scoped.withValue(catalog) {
-            let ws = Workspace(erp: ERPModel())
+            let ws = Workspace(stack: StackModel())
             let r = Runnable(path: scratch.path, name: "gone", kind: .recipe(id: id))
             #expect(ws.owner(r) == nil)
             var ran = false
@@ -34,7 +34,7 @@ import Testing
     func launchesTrusted() {
         #expect(launches("go", .shared).ran)
         var ran = false
-        Workspace(erp: ERPModel()).whenReady(Runnable(path: scratch.path, name: "web", kind: .web(manager: "npm", scripts: ["dev"]))) { ran = true }
+        Workspace(stack: StackModel()).whenReady(Runnable(path: scratch.path, name: "web", kind: .web(manager: "npm", scripts: ["dev"]))) { ran = true }
         #expect(ran)
     }
 }

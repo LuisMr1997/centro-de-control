@@ -17,7 +17,7 @@ struct DestinationVerifierTests {
     }
 
     private func verify(_ w: ArtifactInspection) -> DestinationVerification {
-        DestinationVerifier.check(w, destination: server, bindings: [], hints: hints, required: DestinationScan.erpRequired)
+        DestinationVerifier.check(w, destination: server, bindings: [], hints: hints, required: DestinationScan.stackRequired)
     }
 
     @Test("verify: rest mismatch found, notif (trailing /) and modo OK")

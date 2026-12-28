@@ -2,7 +2,7 @@ import Foundation
 
 /// What the detector knows about this Mac: which launcher service owns each local port.
 nonisolated struct DetectionHints: Sendable {
-    var servicePorts: [Int: ERPServiceIdentity] = [:]
+    var servicePorts: [Int: StackServiceIdentity] = [:]
 }
 
 /// Binds config keys to roles (S28): by VALUE first (URL context root, launcher port, jdbc:, booleans), by key

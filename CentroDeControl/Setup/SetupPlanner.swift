@@ -12,7 +12,7 @@ nonisolated enum SetupPlanner {
 
         for r in only.map({ [$0] }) ?? p.runnables {
             switch r.kind {
-            case .erp:
+            case .stack:
                 continue   // driven by its own levantar-local.sh (builds and deploys itself)
             case .web, .mobileJS:
                 nodeSteps(r, repo: p.path, machine: nodeMachine, add)
@@ -54,9 +54,9 @@ nonisolated enum SetupPlanner {
         steps.removeAll { $0.kind == .after }
         steps += afters
         if let first = only ?? p.runnables.first {
-            let erp = if case .erp = first.kind { true } else { false }
+            let stack = if case .stack = first.kind { true } else { false }
             add(SetupStep(id: "launch", kind: .launch, title: String(localized: "Levantar \(first.name)"),
-                          detail: erp ? String(localized: "Con docs_lm/levantar-local.sh (compila y despliega)") : first.kindLabel,
+                          detail: stack ? String(localized: "Con docs_lm/levantar-local.sh (compila y despliega)") : first.kindLabel,
                           command: nil, dir: first.path, satisfied: false, shownCommand: launchDisplay(first)))
         }
         return SetupPlan(project: p, steps: steps, envs: envs, unreviewed: unreviewed)
@@ -139,7 +139,7 @@ nonisolated enum SetupPlanner {
     /// The command the launch step runs, as the user would type it.
     static func launchDisplay(_ r: Runnable) -> String? {
         switch r.kind {
-        case .erp(let script, let g): "bash \((script as NSString).lastPathComponent) levantar \(g.keys.sorted().joined(separator: ","))"
+        case .stack(let script, let g): "bash \((script as NSString).lastPathComponent) levantar \(g.keys.sorted().joined(separator: ","))"
         case .web(let m, let scripts): "\(m) run \(scripts.first ?? "dev")"
         case .script(let p): "bash \((p as NSString).lastPathComponent)"
         case .recipe(let id): RecipeCatalog.shared.recipe(id).flatMap { RecipeEngine.runs($0, r.path).first?.command }

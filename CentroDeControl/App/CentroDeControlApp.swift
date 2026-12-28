@@ -1,14 +1,14 @@
 import SwiftUI
 
-struct ERPControlApp: App {
-    @State private var model: ERPModel
+struct CentroDeControlApp: App {
+    @State private var model: StackModel
     @State private var workspace: Workspace
 
     init() {
         Diagnostics.runIfRequested()
-        let erp = ERPModel()
-        _model = State(initialValue: erp)
-        _workspace = State(initialValue: Workspace(erp: erp))
+        let stack = StackModel()
+        _model = State(initialValue: stack)
+        _workspace = State(initialValue: Workspace(stack: stack))
     }
 
     var body: some Scene {

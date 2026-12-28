@@ -23,13 +23,13 @@ nonisolated enum ArtifactsDiagnostics {
         let start = Date()
         let list = ArtifactScan.run(root: repo, defaults: UserDefaults(suiteName: "artifacts-scan") ?? .standard)
         // ERP: the other repo of the launcher holds wars this one calls (contexts) and the group comparison
-        var erpAll = list
+        var stackAll = list
         if let snap = snapshot {
-            let erpRoot = ((snap.script as NSString).deletingLastPathComponent as NSString).deletingLastPathComponent
-            for other in [erpRoot] + ERPGroup.mobileRepos(script: snap.script) where other != repo && FileManager.default.fileExists(atPath: other) {
-                erpAll += ArtifactScan.run(root: other, defaults: UserDefaults(suiteName: "artifacts-scan") ?? .standard)
+            let stackRoot = ((snap.script as NSString).deletingLastPathComponent as NSString).deletingLastPathComponent
+            for other in [stackRoot] + StackGroup.mobileRepos(script: snap.script) where other != repo && FileManager.default.fileExists(atPath: other) {
+                stackAll += ArtifactScan.run(root: other, defaults: UserDefaults(suiteName: "artifacts-scan") ?? .standard)
             }
-            ERPArtifacts.contexts(snap.services.map(ERPArtifacts.service), artifacts: erpAll, into: &ctx)
+            StackArtifacts.contexts(snap.services.map(StackArtifacts.service), artifacts: stackAll, into: &ctx)
         }
         print("ARTIFACTS \(repo) · \(list.count) · \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
         for a in list {
@@ -53,17 +53,17 @@ nonisolated enum ArtifactsDiagnostics {
             if let n = a.inspection.note { print("  note: \(n)") }
         }
         if let snap = snapshot {
-            let group = ERPGroup.of(repo: repo)
+            let group = StackGroup.of(repo: repo)
             let services = snap.services.filter { $0.identity.group == group }
             for s in services {
-                let svc = ERPArtifacts.service(s)
-                let target = ERPArtifacts.targetWar(svc, in: erpAll)
-                let deployed = ArtifactScan.file(ERPArtifacts.deployedPath(svc), module: s.name, firstParty: ArtifactScan.firstPartyModules(repo),
+                let svc = StackArtifacts.service(s)
+                let target = StackArtifacts.targetWar(svc, in: stackAll)
+                let deployed = ArtifactScan.file(StackArtifacts.deployedPath(svc), module: s.name, firstParty: ArtifactScan.firstPartyModules(repo),
                                                  defaults: UserDefaults(suiteName: "artifacts-scan") ?? .standard)
                 let others = snap.services.filter { $0.key != s.key && $0.identity.group == group }.compactMap { o -> (name: String, builtFor: EndpointClassifier.Target)? in
-                    ERPArtifacts.targetWar(ERPArtifacts.service(o), in: erpAll).map { (o.name, EndpointClassifier.target(EndpointClassifier.classify($0.inspection.endpoints, ctx))) }
+                    StackArtifacts.targetWar(StackArtifacts.service(o), in: stackAll).map { (o.name, EndpointClassifier.target(EndpointClassifier.classify($0.inspection.endpoints, ctx))) }
                 }
-                let r = ERPArtifacts.report(svc, target: target, deployed: deployed, ctx: ctx, others: others)
+                let r = StackArtifacts.report(svc, target: target, deployed: deployed, ctx: ctx, others: others)
                 print("\nSERVICE \(s.key) (\(s.name)) · war \(target?.name ?? "—") · built for \(r.builtFor) · deployed \(deployed.map { $0.modified.formatted(date: .omitted, time: .standard) } ?? "—")")
                 for e in r.deployedEndpoints where e.raw.role == .service { print("  deployed [\(e.placement.rawValue)] \(e.key) = \(e.value)") }
                 for w in r.warnings { print("  ! \(w)") }

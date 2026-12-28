@@ -7,23 +7,23 @@ extension Workspace {
         var c = DestinationContext()
         c.ctx = artifactContext
         c.lanAddresses = HostNetwork.lanIPv4()
-        for s in erp.services { c.hints.servicePorts[s.port] = s.identity }
+        for s in stack.services { c.hints.servicePorts[s.port] = s.identity }
         for r in project.runnables {
-            if case .erp(let script, let g) = r.kind { c.erpScript = script; c.group = g }
+            if case .stack(let script, let g) = r.kind { c.stackScript = script; c.group = g }
         }
-        c.services = erp.identities
-        c.dbProfilesDir = erp.snapshot?.dbProfilesDir
+        c.services = stack.identities
+        c.dbProfilesDir = stack.snapshot?.dbProfilesDir
         if c.group != nil {
-            c.db = erp.snapshot?.db
+            c.db = stack.snapshot?.db
             var local: [String: String] = [:]
-            if let rest = erp.service(role: .backend) { local[DestinationRole.backend.rawValue] = "http://localhost:\(rest.port)/\(rest.context)" }
-            if let notif = erp.service(role: .notifications) { local[DestinationRole.notifications.rawValue] = "http://localhost:\(notif.port)/\(notif.context)" }
+            if let rest = stack.service(role: .backend) { local[DestinationRole.backend.rawValue] = "http://localhost:\(rest.port)/\(rest.context)" }
+            if let notif = stack.service(role: .notifications) { local[DestinationRole.notifications.rawValue] = "http://localhost:\(notif.port)/\(notif.context)" }
             if !local.isEmpty {
                 local[DestinationRole.production.rawValue] = "false"
-                if let db = erp.snapshot?.db { local[DestinationRole.database.rawValue] = db }
+                if let db = stack.snapshot?.db { local[DestinationRole.database.rawValue] = db }
             }
             c.local = local
-            c.artifacts = erpRoots.values.flatMap { artifacts.artifacts($0) }
+            c.artifacts = stackRoots.values.flatMap { artifacts.artifacts($0) }
         } else {
             c.artifacts = artifacts.artifacts(project.path)
         }
@@ -36,8 +36,8 @@ extension Workspace {
     }
 
     /// The repo of one ERP group (main / mobile).
-    func erpProject(for group: ERPGroup) -> Project? {
-        projects.first { $0.runnables.contains { if case .erp(_, let g) = $0.kind { g == group } else { false } } }
+    func stackProject(for group: StackGroup) -> Project? {
+        projects.first { $0.runnables.contains { if case .stack(_, let g) = $0.kind { g == group } else { false } } }
     }
 
     /// S36: a new network (Wi-Fi joined, cable plugged) changes «Esta Mac <IP>»: reload the device apps' destinations
@@ -50,18 +50,18 @@ extension Workspace {
     }
 
     func refreshDestinations(_ project: Project) async {
-        if isERPRepo(project) { await refreshERPArtifacts() } else { await refreshArtifacts(project) }
+        if isStackRepo(project) { await refreshStackArtifacts() } else { await refreshArtifacts(project) }
         var c = destinationContext(project)
         if project.runnables.contains(where: { if case .android = $0.kind { true } else { false } }) {
             let serials = devices.online.map(\.serial)
             c.lanPortMap = await Task.detached { HostNetwork.lanPortMap(serials: serials) }.value
         }
-        if let script = c.erpScript, ERPDestinationLauncher.supports(script: script) {
+        if let script = c.stackScript, StackDestinationLauncher.supports(script: script) {
             async let cfg = try? Shell.capture(script: script, args: ["config-json"])
             async let built = try? Shell.capture(script: script, args: ["compilados-json"])
             let (cfgData, builtData) = await (cfg, built)
-            c.configJSON = cfgData.flatMap(ERPDestinationLauncher.config)
-            c.compiledJSON = builtData.flatMap(ERPDestinationLauncher.compiled)
+            c.configJSON = cfgData.flatMap(StackDestinationLauncher.config)
+            c.compiledJSON = builtData.flatMap(StackDestinationLauncher.compiled)
         }
         await destinations.refresh(root: project.path, context: c)
     }
@@ -105,12 +105,12 @@ extension Workspace {
         destinations.save(store, bindings: p.bindings)
         let secrets = DestinationSecrets.secrets(project: project.path, destination: req.destination.id)
         switch p.mode {
-        case .erpLauncher:
-            guard let args = ERPDestinationLauncher.arguments(destination: req.destination, services: req.services),
-                  let job = erp.compileFor(title: String(localized: "Compilar \(p.group?.title ?? "ERP") para \(req.destination.name)"), args: args) else { return }
+        case .stackLauncher:
+            guard let args = StackDestinationLauncher.arguments(destination: req.destination, services: req.services),
+                  let job = stack.compileFor(title: String(localized: "Compilar \(p.group?.title ?? "ERP") para \(req.destination.name)"), args: args) else { return }
             let run = DestinationRun(destination: req.destination, job: job)
             destinations.start(run, root: project.path)
-            Task { await finishERP(project, run) }
+            Task { await finishStack(project, run) }
         case .gradle:
             guard let r = buildRunnable(project), case .android(_, _, let legacy) = r.kind else { return }
             let changes = ConfigWriter.plan(p.writableBindings, destination: req.destination, secrets: secrets)
@@ -145,12 +145,12 @@ extension Workspace {
         while job?.running == true { try? await Task.sleep(for: .milliseconds(500)) }
     }
 
-    private func finishERP(_ project: Project, _ run: DestinationRun) async {
+    private func finishStack(_ project: Project, _ run: DestinationRun) async {
         await wait(run.job)
         guard let job = run.job else { return }
         let code = job.exitCode ?? -1
         guard code == 0 else {
-            run.state = .failed(ERPDestinationLauncher.exitMessage(code))
+            run.state = .failed(StackDestinationLauncher.exitMessage(code))
             notifyIfBlocking(project, run, code: code)
             return
         }
@@ -201,7 +201,7 @@ extension Workspace {
         guard code == 3 || code == 5 else { return }
         notices.post(key: project.id + "|destino", project: project,
                      title: String(localized: "\(project.name): no compiló para \(run.destination.name)"),
-                     detail: ERPDestinationLauncher.exitMessage(code), severity: .error)
+                     detail: StackDestinationLauncher.exitMessage(code), severity: .error)
     }
 
     /// «Apunta a» in files mode: writes the destination into its files, no build.
