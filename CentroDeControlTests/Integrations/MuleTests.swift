@@ -301,7 +301,7 @@ struct MuleTests {
 
     @Test("stop: the delayed second clear never empties the log of a relaunch (one-shot that ended OK)")
     func stopDoesNotEraseRelaunch() throws {
-        let id = "erpcontrol-tests-mule-stop3-\(UUID().uuidString)"
+        let id = "centrodecontrol-tests-mule-stop3-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: ProcessManager.dir(for: id)) }
         let pid = try ProcessManager.launch(id: id, command: "exec sleep 60", cwd: scratch.path)
         Thread.sleep(forTimeInterval: 0.3)
@@ -343,7 +343,7 @@ struct MuleTests {
 
     @Test("stop: lines a server logs while shutting down (Mule shutdown hook) do not stay in the emptied log")
     func stopClearsShutdownLines() throws {
-        let id = "erpcontrol-tests-mule-stop2-\(UUID().uuidString)"
+        let id = "centrodecontrol-tests-mule-stop2-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: ProcessManager.dir(for: id)) }
         let pid = try ProcessManager.launch(id: id, command: "trap 'sleep 0.3; echo Stopping app; exit 0' TERM; while :; do sleep 0.1; done", cwd: scratch.path)
         Thread.sleep(forTimeInterval: 0.5)
@@ -355,7 +355,7 @@ struct MuleTests {
 
     @Test("stop: killing the launched tree leaves no process and the log empty")
     func stopLeavesNothing() throws {
-        let id = "erpcontrol-tests-mule-stop-\(UUID().uuidString)"
+        let id = "centrodecontrol-tests-mule-stop-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: ProcessManager.dir(for: id)) }
         // same shape as the Mule launch: build/assembly steps, then the JVM exec'd in the launched shell
         let pid = try ProcessManager.launch(id: id, command: "true && cd \(ProcessManager.q(scratch.path)) && exec sleep 60", cwd: scratch.path)

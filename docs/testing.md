@@ -34,23 +34,25 @@ The tests use [Swift Testing](https://developer.apple.com/documentation/testing)
 | [`Logs/`](../CentroDeControlTests/Logs) | Blocking rules, links, outgoing calls, folding of stack traces |
 | [`Processes/`](../CentroDeControlTests/Processes) | State of processes, how a run ended |
 | [`Setup/`](../CentroDeControlTests/Setup) | Setup plan, readiness gate, env templates |
-| [`Workspace/`](../CentroDeControlTests/Workspace) | Environment folders of new and existing installs |
+| [`Workspace/`](../CentroDeControlTests/Workspace) | Environment folders of new and existing installs, launch gate, migration of older builds |
 | [`Support/`](../CentroDeControlTests/Support) | Shared helpers |
 
 ### The app as a test host
 
 The tests are hosted by the app itself. [`AppMain.swift`](../CentroDeControl/App/AppMain.swift) detects the test runner and starts an empty app: no window, no Dock icon, no menu bar item and no polling.
 
-The host uses the app's real `UserDefaults` domain. A test that needs a stored setting must save the previous value and restore it, as `UserRecipeTests` does in [`RecipesTests.swift`](../CentroDeControlTests/Discovery/RecipesTests.swift).
+The host keeps the logs, caches and device backups folders of [`AppLocations`](../CentroDeControl/App/AppLocations.swift) in a temporary folder, removed when it exits, and never runs the [migration of older builds](architecture.md#data-of-older-builds).
+
+The host uses the app's real `UserDefaults` domain, `com.luismarin.CentroDeControl`. A test that changes a stored setting, or creates a `Workspace` (which stores its first-launch settings), must save the previous values and restore them, as `UserRecipeTests` does in [`RecipesTests.swift`](../CentroDeControlTests/Discovery/RecipesTests.swift).
 
 ### Tests that depend on the Mac
 
 Tests that read the real machine carry the `.readsThisMac` tag. One of them expects at least one network interface with an IPv4 address, so it fails on a Mac without a network.
 
-The Keychain test is off by default because macOS may ask for permission. It writes, reads and deletes a scratch item:
+The tests that write to the Keychain are off by default because macOS may ask for permission. They write, read and delete scratch items:
 
 ```bash
-TEST_RUNNER_ERPCONTROL_KEYCHAIN_TESTS=1 \
+TEST_RUNNER_CENTRODECONTROL_KEYCHAIN_TESTS=1 \
   xcodebuild -scheme CentroDeControl -derivedDataPath /tmp/centrodecontrol-build test
 ```
 
@@ -71,7 +73,7 @@ New files are picked up on their own; the Xcode project does not list them one b
 bash tools/outbound-hook/run-tests.sh
 ```
 
-[`run-tests.sh`](../tools/outbound-hook/run-tests.sh) checks that [`outbound-hook.cjs`](../CentroDeControl/Resources/outbound-hook.cjs) records every call and does not change what the application sees. It runs [`hooktest.js`](../tools/outbound-hook/hooktest.js) with and without the hook and compares both results. It also covers an ES module project and checks that the hook does nothing when `ERPCONTROL_OUTBOUND_LOG` is not set.
+[`run-tests.sh`](../tools/outbound-hook/run-tests.sh) checks that [`outbound-hook.cjs`](../CentroDeControl/Resources/outbound-hook.cjs) records every call and does not change what the application sees. It runs [`hooktest.js`](../tools/outbound-hook/hooktest.js) with and without the hook and compares both results. It also covers an ES module project and checks that the hook does nothing when `CENTRODECONTROL_OUTBOUND_LOG` is not set.
 
 It uses Node 16.16.0, 22.15.0 and 24, and skips the ones that are not installed in nvm. It also needs:
 
@@ -99,7 +101,7 @@ APP="/tmp/centrodecontrol-build/Build/Products/Debug/Centro de Control.app/Conte
 | `--corpus <file>` | Use another corpus file. |
 | `--cache <dir>` | Use another download folder. |
 
-The repositories are downloaded to `~/Library/Caches/com.luismarin.ERPControl/corpus` with a shallow Git fetch, with hooks and LFS downloads disabled. Nothing in them is built, installed or run.
+The repositories are downloaded to `~/Library/Caches/com.luismarin.CentroDeControl/corpus` with a shallow Git fetch, with hooks and LFS downloads disabled. Nothing in them is built, installed or run.
 
 The output has one `PASS` or `FAIL` line per repository with its differences (`MISS` if it could not be downloaded), a table per stack and a final `RESULT n/N PASS`. The exit code is 0 only when all of them pass.
 

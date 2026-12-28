@@ -92,7 +92,7 @@ struct OutboundTests {
     func nodeCommand() {
         let r = Runnable(path: "/tmp/p", name: "p", kind: .web(manager: "npm", scripts: ["dev"]))
         let cmd = WebCommand.command(for: r, script: "dev") ?? ""
-        #expect(cmd.contains("export ERPCONTROL_OUTBOUND_LOG=" + ProcessManager.q(ProcessManager.outboundLogPath(for: r.id))))
+        #expect(cmd.contains("export CENTRODECONTROL_OUTBOUND_LOG=" + ProcessManager.q(ProcessManager.outboundLogPath(for: r.id))))
         #expect(cmd.contains("--require \\\"" + OutboundHook.path + "\\\""))
         #expect(ProcessManager.outboundLogPath(for: r.id).hasSuffix("/salientes.jsonl"))
     }

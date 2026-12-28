@@ -211,7 +211,7 @@ struct ArtifactHistoryTests {
 
     @Test("history: persisted created -> created -> updated, bad data ignored")
     func persisted() throws {
-        let suite = "erpcontrol-tests-artifacts-\(UUID().uuidString)"
+        let suite = "centrodecontrol-tests-artifacts-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let first = ArtifactHistory.change(path: "/x.war", mtime: Date(timeIntervalSince1970: 100), birth: Date(timeIntervalSince1970: 100), defaults: defaults)

@@ -6,11 +6,18 @@ import SwiftUI
 @main
 enum AppMain {
     static func main() {
-        if TestHost.isActive { TestHostApp.main() } else { CentroDeControlApp.main() }
+        if TestHost.isActive {
+            atexit { try? FileManager.default.removeItem(atPath: AppLocations.testHome) }
+            TestHostApp.main()
+        } else {
+            // before anything reads a setting or a log, diagnostics included; the Keychain waits for the interface
+            LegacyMigration.current.run([.preferences, .logs, .applicationSupport, .caches])
+            CentroDeControlApp.main()
+        }
     }
 }
 
-enum TestHost {
+nonisolated enum TestHost {
     /// Xcode's test runner launches the host with these set (and XCTest injected before `main`).
     static var isActive: Bool {
         let env = ProcessInfo.processInfo.environment

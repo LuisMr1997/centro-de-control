@@ -1,6 +1,6 @@
 'use strict';
 // Centro de Control (S45 b): records every outgoing HTTP call of this Node process (http, https, fetch) as ONE JSON
-// line in $ERPCONTROL_OUTBOUND_LOG (salientes.jsonl), with headers and bodies:
+// line in $CENTRODECONTROL_OUTBOUND_LOG (salientes.jsonl), with headers and bodies:
 //   {"v":1,"t":"2026-11-27T11:30:14.027-05:00","src":"node","method":"POST","url":"http://h:p/path?q","status":200,
 //    "ms":156,"reqHeaders":{},"reqBody":"…","reqBodyBytes":123,"resHeaders":{},"resBody":"…","resBodyBytes":456,
 //    "error":null,"truncated":false}
@@ -9,9 +9,10 @@
 // objects (a 'response'/'error'/'data' listener changes Node's semantics), streams observed, never consumed, and the
 // original return values handed back untouched. Secrets are masked in the log copy only.
 (function () {
-  var file = process.env.ERPCONTROL_OUTBOUND_LOG;
-  if (!file || global.__erpcontrolOutbound) return;
-  global.__erpcontrolOutbound = true;
+  // second name: a project launched before the app was renamed can still start Node processes (they load this file)
+  var file = process.env.CENTRODECONTROL_OUTBOUND_LOG || process.env.ERPCONTROL_OUTBOUND_LOG;
+  if (!file || global.__centrodecontrolOutbound) return;
+  global.__centrodecontrolOutbound = true;
 
   var fs = require('fs');
   var CAP = 200000;

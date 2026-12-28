@@ -122,7 +122,7 @@ struct EmulatorChoiceTests {
     func bootCommandQuoting() {
         let avd = "a$(touch /tmp/x)"
         let cmd = EmulatorChoice.bootCommand(emulator: "/sdk/emulator/emulator", adb: "/sdk/platform-tools/adb", avd: avd, port: 5558,
-                                             logDir: "/Users/u/Library/Logs/ERPControl/emulators")
+                                             logDir: "/Users/u/Library/Logs/CentroDeControl/emulators")
         #expect(onlySingleQuoted(avd, in: cmd))
         #expect(cmd.contains("-port 5558"))
         #expect(cmd.contains("exit \(EmulatorChoice.bootTimeoutCode)"))

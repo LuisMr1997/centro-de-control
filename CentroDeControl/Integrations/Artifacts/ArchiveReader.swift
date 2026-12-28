@@ -48,7 +48,7 @@ nonisolated enum ArchiveReader {
     }
 
     static func scratchDir() -> String {
-        let base = NSTemporaryDirectory() + "erpcontrol-artifacts-\(getpid())-\(UUID().uuidString.prefix(8))"
+        let base = NSTemporaryDirectory() + "centrodecontrol-artifacts-\(getpid())-\(UUID().uuidString.prefix(8))"
         try? FileManager.default.createDirectory(atPath: base, withIntermediateDirectories: true)
         return base
     }

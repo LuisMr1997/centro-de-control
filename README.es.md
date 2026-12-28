@@ -282,6 +282,15 @@ Después puedes mover `Centro de Control.app` a `/Applications`.
 4. **Los repositorios que ya existen** en la primera búsqueda solo se muestran en la lista. La ventana de preparación se abre sola con los que aparezcan después.
 5. **Permiso de automatización.** macOS puede pedirte permiso para controlar Ghostty o iTerm2 la primera vez que abras un proyecto en ellos.
 
+### Actualizar desde una compilación llamada ERPControl
+
+Las compilaciones anteriores se identificaban como `com.luismarin.ERPControl`. Cierra la compilación anterior antes de abrir la nueva: un ajuste que cambies en la anterior después del primer arranque de la nueva no se trae. El primer arranque de una compilación más reciente trae tus ajustes, logs, copias de dispositivos, cachés y credenciales de destinos. Los proyectos que inició la compilación anterior siguen en ejecución y se reconocen. Para macOS la nueva compilación es otra app, así que:
+
+- Vuelve a pedir, una sola vez, acceso a Documentos y a cualquier otra carpeta protegida que uses.
+- Puede pedir acceso al Llavero, una vez por cada usuario o contraseña guardados. Elige **Permitir**. Si lo rechazas, el elemento anterior se conserva y la app vuelve a preguntar en el siguiente arranque.
+
+Los ajustes y los elementos del Llavero anteriores no se borran. Las carpetas de logs y de copias de dispositivos se mueven y las rutas anteriores quedan como enlaces a las nuevas; en la carpeta de cachés solo se mueven así las carpetas propias de la app, `corpus` e `installed-apks`, y la caché de URL del sistema se queda donde estaba.
+
 ## Uso
 
 1. Elige un ambiente y selecciona un proyecto en la barra lateral.
@@ -362,9 +371,9 @@ No hay código de telemetría. El acceso a la red viene de las herramientas que 
 | Ubicación | Contenido |
 | --- | --- |
 | `~/Library/Application Support/Centro de Control` | Recetas propias, destinos, compilados copiados, herramientas descargadas y versiones de Mule |
-| `~/Library/Application Support/ERPControl/device-backups` | Datos de apps Android guardados antes de reemplazar una app firmada con otra llave |
-| `~/Library/Logs/ERPControl` | Salida de los procesos y llamadas HTTP registradas |
-| `~/Library/Caches/com.luismarin.ERPControl` | Copias de APK instalados y corpus de detección |
+| `~/Library/Application Support/CentroDeControl/device-backups` | Datos de apps Android guardados antes de reemplazar una app firmada con otra llave |
+| `~/Library/Logs/CentroDeControl` | Salida de los procesos y llamadas HTTP registradas |
+| `~/Library/Caches/com.luismarin.CentroDeControl` | Copias de APK instalados y corpus de detección |
 | Llavero de macOS | Credenciales de los destinos |
 | Preferencias de usuario de macOS | Ajustes, proyectos fijados y conocidos |
 

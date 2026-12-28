@@ -51,12 +51,13 @@ If a Node version or its yarn or pnpm is missing when a project starts, the laun
 ### Secrets
 
 - Destination database user names and passwords are stored in the macOS Keychain. Other destination values are stored as plain JSON in Application Support.
+- Older builds saved those credentials under the Keychain service `com.luismarin.ERPControl.destinos`. The first launch of a newer build copies them to `com.luismarin.CentroDeControl.destinos`, and macOS can ask you to allow access to each one. The old items are not deleted: once the new build shows your credentials, you can remove them in Keychain Access.
 - When you apply a destination, its credentials can be written into the project's own configuration files, because the project reads them there.
 - Values entered for a `.env` file are stored in that file as plain text.
 
 ### Logs and backups
 
-- Process output is stored in `~/Library/Logs/ERPControl` as plain text.
+- Process output is stored in `~/Library/Logs/CentroDeControl` as plain text.
 - Node web projects started from the app load a hook that records outgoing HTTP calls, including headers and bodies. It masks common secret names, but it cannot recognize every secret. Calls read from Android logs contain whatever the app itself logged.
 - Replacing an Android app signed with another key can save its data as an unencrypted backup in Application Support.
 

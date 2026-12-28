@@ -25,7 +25,7 @@ nonisolated enum InstalledApks {
     }
 
     static var cacheDir: String {
-        NSHomeDirectory() + "/Library/Caches/com.luismarin.ERPControl/installed-apks"
+        AppLocations.caches + "/installed-apks"
     }
 
     /// Output of the shell line in `fingerprint`: "<path>|<mtime>|<size>" plus dumpsys lines. nil = not installed.

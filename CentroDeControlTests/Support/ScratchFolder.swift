@@ -11,7 +11,7 @@ final class ScratchFolder {
     let path: String
 
     init(_ name: String) {
-        path = NSTemporaryDirectory() + "erpcontrol-tests-\(name)-\(UUID().uuidString)"
+        path = NSTemporaryDirectory() + "centrodecontrol-tests-\(name)-\(UUID().uuidString)"
         try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
     }
 

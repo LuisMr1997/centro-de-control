@@ -6,6 +6,8 @@ struct CentroDeControlApp: App {
 
     init() {
         Diagnostics.runIfRequested()
+        // macOS may ask for access to the old items, and waits for the answer: never on the main thread
+        Task.detached { LegacyMigration.current.run([.keychain]) }
         let stack = StackModel()
         _model = State(initialValue: stack)
         _workspace = State(initialValue: Workspace(stack: stack))

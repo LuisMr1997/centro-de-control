@@ -3,7 +3,7 @@ import Darwin
 
 /// Processes launched by the app: detached (they survive the app), output to a log file, pid on disk.
 nonisolated enum ProcessManager {
-    static let baseDir = NSString(string: "~/Library/Logs/ERPControl").expandingTildeInPath
+    static let baseDir = AppLocations.logs
 
     static func dir(for id: String) -> String {
         let slug = id.replacingOccurrences(of: NSHomeDirectory(), with: "")

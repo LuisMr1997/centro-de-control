@@ -40,7 +40,7 @@ nonisolated enum DestinationStore {
 
 /// Database user/password of a destination in the login Keychain (generic passwords).
 nonisolated enum DestinationSecrets {
-    static let service = "com.luismarin.ERPControl.destinos"
+    static let service = "com.luismarin.CentroDeControl.destinos"
 
     static func account(project: String, destination: String, part: BindingPart) -> String {
         DestinationStore.slug(project) + "/" + destination + "/" + part.rawValue

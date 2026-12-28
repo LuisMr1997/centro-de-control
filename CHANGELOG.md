@@ -28,3 +28,11 @@ Version 1.0 has not been released yet.
 - Command-line diagnostics.
 - Spanish and English interface.
 - Public documentation, contribution guides and MIT license.
+- One-time migration of the data stored by builds named ERPControl: settings, logs, device backups, caches and destination credentials. Projects those builds started are still recognized as running.
+
+### Changed
+
+- The project is now named CentroDeControl everywhere: Xcode project, targets, scheme and source folders.
+- The bundle identifier is now `com.luismarin.CentroDeControl`, so macOS asks again for access to protected folders and can ask for access to the saved credentials.
+- The app's logs, caches and device backups are now stored in folders named after CentroDeControl.
+- The Node hook reads its log path from `CENTRODECONTROL_OUTBOUND_LOG`. `ERPCONTROL_OUTBOUND_LOG` still works.

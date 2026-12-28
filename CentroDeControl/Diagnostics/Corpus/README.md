@@ -8,7 +8,7 @@ que una persona leyó en sus archivos de configuración. Sirve para medir cada c
 ```
 
 - Descarga cada repo una vez (`git fetch --depth 1 --filter=blob:none` del commit fijado; sparse si hay `subdir`) en
-  `~/Library/Caches/com.luismarin.ERPControl/corpus/<id>`. Nunca compila, instala ni ejecuta nada del repo (hooks y LFS
+  `~/Library/Caches/com.luismarin.CentroDeControl/corpus/<id>`. Nunca compila, instala ni ejecuta nada del repo (hooks y LFS
   desactivados). `--offline` usa solo la caché (lo que falte cuenta como fallo).
 - Imprime `PASS|FAIL <id>` con cada diferencia, un resumen por stack (claves acertadas/esperadas, archivos de entorno,
   precisión) y `RESULT n/N PASS`. Sale con 0 solo si todos pasan.

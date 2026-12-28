@@ -392,7 +392,7 @@ Lines that do not start with `{` or lack a required key are skipped. A call with
 
 There are three sources:
 
-- **Node web apps.** The app loads [`outbound-hook.cjs`](../CentroDeControl/Resources/outbound-hook.cjs) through `NODE_OPTIONS=--require`, and passes the file in `ERPCONTROL_OUTBOUND_LOG`. The hook records `http`, `https` and `fetch`.
+- **Node web apps.** The app loads [`outbound-hook.cjs`](../CentroDeControl/Resources/outbound-hook.cjs) through `NODE_OPTIONS=--require`, and passes the file in `CENTRODECONTROL_OUTBOUND_LOG`. The hook records `http`, `https` and `fetch`.
 - **Android apps.** The records are rebuilt from the logcat lines of OkHttp's `HttpLoggingInterceptor`.
 - **Full-stack launcher services.** The launcher writes the file named in `outboundLog`.
 

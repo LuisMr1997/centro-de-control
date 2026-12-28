@@ -96,7 +96,7 @@ nonisolated enum CorpusCheck {
         var pass: Bool { mismatches.isEmpty }
     }
 
-    static let defaultCache = NSHomeDirectory() + "/Library/Caches/com.luismarin.ERPControl/corpus"
+    static let defaultCache = AppLocations.caches + "/corpus"
 
     static func run(arguments: [String]) -> Int32 {
         func value(_ flag: String) -> String? {

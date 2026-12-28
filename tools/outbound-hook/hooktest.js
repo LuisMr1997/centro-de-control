@@ -1,5 +1,5 @@
 // Exercise for CentroDeControl/Resources/outbound-hook.cjs (S45 b). Driven by tools/outbound-hook/run-tests.sh:
-//   ERPCONTROL_OUTBOUND_LOG=<dir>/salientes.jsonl NODE_OPTIONS="--require <hook>" node hooktest.js <results.json>
+//   CENTRODECONTROL_OUTBOUND_LOG=<dir>/salientes.jsonl NODE_OPTIONS="--require <hook>" node hooktest.js <results.json>
 // Makes one call of each kind against a local server on 127.0.0.1:38990 (plus https://example.com/) and writes what
 // the APP itself read to <results.json>, so the checker can prove the hook changed nothing app-side and that the
 // JSONL has one record per call.
@@ -13,7 +13,7 @@ const PORT = 38990;
 const BASE = 'http://127.0.0.1:' + PORT;
 const out = process.argv[2];
 const skipHttps = process.argv.indexOf('--no-https') !== -1;
-const results = { node: process.version, hookLoaded: !!global.__erpcontrolOutbound, listeners: {} };
+const results = { node: process.version, hookLoaded: !!global.__centrodecontrolOutbound, listeners: {} };
 
 const GZ_TEXT = JSON.stringify({ zipped: true, msg: 'hola gzip' });
 const BR_TEXT = JSON.stringify({ brotli: true, msg: 'hola br' });

@@ -180,7 +180,7 @@ nonisolated enum OutboundHook {
     /// (double quotes inside NODE_OPTIONS keep a path with spaces in one piece).
     static func exports(logPath: String) -> String {
         // only when the hook is in place: a missing --require file would stop Node from starting
-        "if [ -f \(ProcessManager.q(path)) ]; then export ERPCONTROL_OUTBOUND_LOG=\(ProcessManager.q(logPath)); " +
+        "if [ -f \(ProcessManager.q(path)) ]; then export CENTRODECONTROL_OUTBOUND_LOG=\(ProcessManager.q(logPath)); " +
             "export NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--require \\\"\(path)\\\"\"; fi; "
     }
 }

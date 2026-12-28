@@ -157,9 +157,9 @@ struct CredentialsTests {
     }
 
     /// Writes, reads and deletes a scratch item in the login Keychain. Off by default (it may prompt): run with
-    /// `TEST_RUNNER_ERPCONTROL_KEYCHAIN_TESTS=1 xcodebuild test …` (the old `--destinos-check --with-keychain`).
+    /// `TEST_RUNNER_CENTRODECONTROL_KEYCHAIN_TESTS=1 xcodebuild test …` (the old `--destinos-check --with-keychain`).
     @Test("keychain: write/read/delete", .tags(.readsThisMac),
-          .enabled(if: ProcessInfo.processInfo.environment["ERPCONTROL_KEYCHAIN_TESTS"] == "1"))
+          .enabled(if: ProcessInfo.processInfo.environment["CENTRODECONTROL_KEYCHAIN_TESTS"] == "1"))
     func keychainRoundTrip() {
         let account = "destinos-check/\(UUID().uuidString)"
         let service = DestinationSecrets.service + ".check"

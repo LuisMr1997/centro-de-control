@@ -282,6 +282,15 @@ You can then move `Centro de Control.app` to `/Applications`.
 4. **Existing repositories** found by the first scan are only listed. The setup sheet opens on its own for repositories that appear later.
 5. **Automation prompt.** macOS may ask for permission to control Ghostty or iTerm2 the first time you open a project in them.
 
+### Updating from a build named ERPControl
+
+Older builds were identified as `com.luismarin.ERPControl`. Quit the old build before you open the new one: a setting changed in the old build after the first launch of the new one is not brought over. The first launch of a newer build brings over your settings, logs, device backups, caches and destination credentials. Projects started by the old build keep running and are recognized. macOS treats the new build as another app, so:
+
+- It asks again, once, for access to Documents and any other protected folder you use.
+- It can ask for access to the Keychain, once for each saved user name or password. Choose **Allow**. If you refuse, the old item is kept and the app asks again on the next launch.
+
+The old settings and Keychain items are not deleted. The logs and device-backups folders are moved and the old paths become links to the new ones; in the caches folder only the app's own `corpus` and `installed-apks` folders move that way, and the system's URL cache stays where it was.
+
 ## Usage
 
 1. Choose an environment and select a project in the sidebar.
@@ -362,9 +371,9 @@ There is no telemetry code. Network access comes from the tools you use through 
 | Location | Content |
 | --- | --- |
 | `~/Library/Application Support/Centro de Control` | User recipes, destinations, copied builds, downloaded tools and Mule runtimes |
-| `~/Library/Application Support/ERPControl/device-backups` | Android app data saved before replacing an app signed with another key |
-| `~/Library/Logs/ERPControl` | Process output and recorded HTTP calls |
-| `~/Library/Caches/com.luismarin.ERPControl` | Copies of installed APKs and the detection corpus |
+| `~/Library/Application Support/CentroDeControl/device-backups` | Android app data saved before replacing an app signed with another key |
+| `~/Library/Logs/CentroDeControl` | Process output and recorded HTTP calls |
+| `~/Library/Caches/com.luismarin.CentroDeControl` | Copies of installed APKs and the detection corpus |
 | macOS Keychain | Destination credentials |
 | macOS user defaults | Preferences, pinned and known projects |
 

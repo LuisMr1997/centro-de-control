@@ -67,7 +67,7 @@ extension Workspace {
     private func bootEmulator(_ r: Runnable, avd: String, port: Int, done: @escaping (JobEnd) -> Void) {
         guard let emulator = Adb.emulatorPath else { done(JobEnd(code: nil, cancelled: false)); return }
         let cmd = EmulatorChoice.bootCommand(emulator: emulator, adb: Adb.path, avd: avd, port: port,
-                                             logDir: NSHomeDirectory() + "/Library/Logs/ERPControl/emulators")
+                                             logDir: AppLocations.logs + "/emulators")
         let serial = "emulator-\(port)"
         runJob(r, title: String(localized: "Arrancar emulador \(avd) en \(serial)"), command: cmd,
                env: ["ANDROID_HOME": Adb.sdk, "ANDROID_SDK_ROOT": Adb.sdk], onFinish: done)

@@ -2,9 +2,10 @@
 # Asserting test of CentroDeControl/Resources/outbound-hook.cjs (S45 b: JSONL records with headers and bodies).
 # For every Node among 16.16.0, 22.15.0 and 24 installed in nvm it runs tools/outbound-hook/hooktest.js
 #   1. without the hook (baseline of what the app reads),
-#   2. with the hook and ERPCONTROL_OUTBOUND_LOG -> asserts the JSONL and that the app read exactly the baseline,
-#   3. with the hook but no ERPCONTROL_OUTBOUND_LOG -> the hook must do nothing,
-#   4. an ESM project (package type module, default and named `http` imports).
+#   2. with the hook and CENTRODECONTROL_OUTBOUND_LOG -> asserts the JSONL and that the app read exactly the baseline,
+#   3. with the hook but no CENTRODECONTROL_OUTBOUND_LOG -> the hook must do nothing,
+#   4. an ESM project (package type module, default and named `http` imports),
+#   5. with the log in ERPCONTROL_OUTBOUND_LOG, the old name -> a call is still recorded.
 # Local servers: 127.0.0.1:38990 (CJS) and 38991 (ESM); 38993 must stay closed (ECONNREFUSED case).
 # Network: one https GET to https://example.com/. Exit 0 = every assertion passed.
 set -u
@@ -14,7 +15,7 @@ HOOK="$ROOT/CentroDeControl/Resources/outbound-hook.cjs"
 TEST="$HERE/hooktest.js"
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/outbound-hook.XXXXXX")"
 trap 'rm -rf "$SCRATCH"' EXIT
-unset NODE_OPTIONS ERPCONTROL_OUTBOUND_LOG
+unset NODE_OPTIONS CENTRODECONTROL_OUTBOUND_LOG ERPCONTROL_OUTBOUND_LOG
 
 # shellcheck disable=SC1090
 source "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 || { echo "nvm not found"; exit 2; }
@@ -68,8 +69,8 @@ for k in ["get","post","notFound","gzip","br","big","png","listeners","refused",
     ok(app.get(k) == base.get(k), "app-side result unchanged: %s" % k)
 
 if mode == "unset":
-    ok(app.get("hookLoaded") is False, "hook inactive without ERPCONTROL_OUTBOUND_LOG")
-    ok(raw == "", "no JSONL written without ERPCONTROL_OUTBOUND_LOG")
+    ok(app.get("hookLoaded") is False, "hook inactive without CENTRODECONTROL_OUTBOUND_LOG")
+    ok(raw == "", "no JSONL written without CENTRODECONTROL_OUTBOUND_LOG")
     sys.exit(1 if fails else 0)
 
 ok(app.get("hookLoaded") is True, "hook loaded")
@@ -180,13 +181,13 @@ for WANT in 16.16.0 22.15.0 24; do
 
   run node "$TEST" "$D/base.json" > "$D/base.out" 2>&1 || echo "  (baseline run exit $?: $(tail -3 "$D/base.out"))"
 
-  ERPCONTROL_OUTBOUND_LOG="$D/salientes.jsonl" NODE_OPTIONS="--require $HOOK" run node "$TEST" "$D/hook.json" > "$D/hook.out" 2>&1 \
+  CENTRODECONTROL_OUTBOUND_LOG="$D/salientes.jsonl" NODE_OPTIONS="--require $HOOK" run node "$TEST" "$D/hook.json" > "$D/hook.out" 2>&1 \
     || echo "  (hooked run exit $?: $(tail -3 "$D/hook.out"))"
   [ -s "$D/hook.out" ] && sed 's/^/  stderr> /' "$D/hook.out" | head -5
   echo "-- hooked CJS run"
   python3 "$SCRATCH/check.py" cjs "$D/salientes.jsonl" "$D/base.json" "$D/hook.json" || TOTAL_FAIL=$((TOTAL_FAIL + 1))
 
-  echo "-- hook without ERPCONTROL_OUTBOUND_LOG"
+  echo "-- hook without CENTRODECONTROL_OUTBOUND_LOG"
   NODE_OPTIONS="--require $HOOK" run node "$TEST" "$D/unset/app.json" --no-https > "$D/unset.out" 2>&1 || echo "  (unset run exit $?)"
   python3 "$SCRATCH/check.py" unset "$D/unset/none.jsonl" "$D/base.json" "$D/unset/app.json" || TOTAL_FAIL=$((TOTAL_FAIL + 1))
   LEFT="$(ls "$D/unset" | grep -v '^app.json$' || true)"
@@ -195,9 +196,14 @@ for WANT in 16.16.0 22.15.0 24; do
   echo "-- ESM project (type module)"
   echo '{"type":"module"}' > "$D/esm/package.json"
   cp "$SCRATCH/esm.js" "$D/esm/esm.js"
-  ( cd "$D/esm" && ERPCONTROL_OUTBOUND_LOG="$D/esm/salientes.jsonl" NODE_OPTIONS="--require $HOOK" run node esm.js "$D/esm/app.json" > "$D/esm.out" 2>&1 ) \
+  ( cd "$D/esm" && CENTRODECONTROL_OUTBOUND_LOG="$D/esm/salientes.jsonl" NODE_OPTIONS="--require $HOOK" run node esm.js "$D/esm/app.json" > "$D/esm.out" 2>&1 ) \
     || echo "  (esm run exit $?: $(tail -3 "$D/esm.out"))"
   python3 "$SCRATCH/check.py" esm "$D/esm/salientes.jsonl" - "$D/esm/app.json" || TOTAL_FAIL=$((TOTAL_FAIL + 1))
+
+  echo "-- old variable name"
+  ERPCONTROL_OUTBOUND_LOG="$D/old-name.jsonl" NODE_OPTIONS="--require $HOOK" \
+    run node -e 'require("http").get("http://127.0.0.1:38993/").on("error", function () {})' > "$D/old-name.out" 2>&1 || true
+  if grep -q ':38993/' "$D/old-name.jsonl" 2>/dev/null; then echo "  ok    call recorded"; else echo "  FAIL  no call recorded"; TOTAL_FAIL=$((TOTAL_FAIL + 1)); fi
 done
 
 echo

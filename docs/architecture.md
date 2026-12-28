@@ -154,14 +154,27 @@ The intervals are the pause between two passes. Most values are assigned only wh
 
 | Path | Content |
 | --- | --- |
-| `~/Library/Logs/ERPControl/<run>/` | Per runnable: `output.log`, `output.prev.log`, `salientes.jsonl` (outgoing calls) and the small state files `pid`, `exit`, `oneshot`, `stopped`. |
-| `~/Library/Logs/ERPControl/hooks/` | The copy of the Node hook that launched processes load. |
-| `~/Library/Logs/ERPControl/emulators/` | Output of the emulators booted by the app. |
+| `~/Library/Logs/CentroDeControl/<run>/` | Per runnable: `output.log`, `output.prev.log`, `salientes.jsonl` (outgoing calls) and the small state files `pid`, `exit`, `oneshot`, `stopped`. |
+| `~/Library/Logs/CentroDeControl/hooks/` | The copy of the Node hook that launched processes load. |
+| `~/Library/Logs/CentroDeControl/emulators/` | Output of the emulators booted by the app. |
 | `~/Library/Application Support/Centro de Control/recipes/` | [Your own recipes](recipes.md#user-recipes). |
 | `~/Library/Application Support/Centro de Control/destinos/` | Destinations, one JSON file per project. |
 | `~/Library/Application Support/Centro de Control/compilados/` | APKs built for a destination. |
 | `~/Library/Application Support/Centro de Control/tools/` | Tools installed by the app. |
 | `~/Library/Application Support/Centro de Control/runtimes/`, `mule/` | Mule runtimes, and one Mule home per project. |
-| `~/Library/Application Support/ERPControl/device-backups/` | App data saved before reinstalling an Android app signed with another key. |
+| `~/Library/Application Support/CentroDeControl/device-backups/` | App data saved before reinstalling an Android app signed with another key. |
+| `~/Library/Caches/com.luismarin.CentroDeControl/` | `installed-apks/`, copies of the APKs read from devices, and `corpus/`, the [detection corpus](testing.md#detection-corpus). |
 
-Settings are kept in the app's `UserDefaults` domain. [`EnvironmentSettings`](../CentroDeControl/Workspace/EnvironmentSettings.swift) decides the [environment folders](project-detection.md#environments) on the first launch and stores them. Stopping a run from the app empties its log; a run that failed keeps its output in `output.prev.log`.
+The folders named after the app are defined in [`AppLocations`](../CentroDeControl/App/AppLocations.swift).
+
+Settings are kept in the app's `UserDefaults` domain, `com.luismarin.CentroDeControl`. [`EnvironmentSettings`](../CentroDeControl/Workspace/EnvironmentSettings.swift) decides the [environment folders](project-detection.md#environments) on the first launch and stores them. Stopping a run from the app empties its log; a run that failed keeps its output in `output.prev.log`.
+
+### Data of older builds
+
+Builds identified as `com.luismarin.ERPControl` stored their data under that name. [`LegacyMigration`](../CentroDeControl/App/LegacyMigration.swift) brings it over on the first launch, one step at a time. Each step that worked is recorded in the settings as `migratedFromERPControl.<step>`. A step that failed leaves the old data as it was and runs again on the next launch. Values already stored under the new name always win.
+
+| Step | What it does |
+| --- | --- |
+| `preferences` | Copies the settings missing in the new domain. The old domain is not changed. |
+| `logs`, `applicationSupport`, `caches` | Exchange each old folder with a link to the new path, in one atomic operation. A project started by the old build keeps writing to its open log, and the exit code it writes to the old path arrives in the new folder. If both folders exist, only the items missing in the new one are moved. |
+| `keychain` | Copies the destination credentials missing in the new service. It runs in the background because macOS can ask the user, and it does not run for the [diagnostics](diagnostics.md). |

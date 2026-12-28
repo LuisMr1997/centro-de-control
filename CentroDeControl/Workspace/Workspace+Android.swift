@@ -64,7 +64,7 @@ extension Workspace {
 
     /// Where the app data of a device is saved before an uninstall.
     static var deviceBackupDir: String {
-        NSHomeDirectory() + "/Library/Application Support/ERPControl/device-backups"
+        AppLocations.support + "/device-backups"
     }
 
     /// Backs up the app data (debuggable builds), uninstalls the foreign-signed app, installs this build and opens it.

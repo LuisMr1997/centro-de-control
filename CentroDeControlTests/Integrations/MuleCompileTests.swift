@@ -170,7 +170,7 @@ struct RunEndCauseTests {
 
     @Test("the failed output stays readable as output.prev.log; output.log is emptied")
     func failedLogKept() throws {
-        let id = "erpcontrol-tests-failedlog-\(UUID().uuidString)"
+        let id = "centrodecontrol-tests-failedlog-\(UUID().uuidString)"
         let d = ProcessManager.dir(for: id)
         defer { try? FileManager.default.removeItem(atPath: d) }
         try FileManager.default.createDirectory(atPath: d, withIntermediateDirectories: true)
