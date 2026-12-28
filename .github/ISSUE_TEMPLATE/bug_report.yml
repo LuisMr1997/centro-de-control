@@ -1,0 +1,93 @@
+name: Bug report
+description: Report something that does not work as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem.
+
+        **Do not report security vulnerabilities here.** Follow the private process in the security policy (SECURITY.md).
+        Remove credentials, private hosts, company names and personal paths from everything you paste.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select a project of type…
+        2. Press…
+        3. See…
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Environments or project detection
+        - Recipes
+        - Setup
+        - Running and stopping
+        - Logs or notices
+        - Terminals, editors or agents
+        - Agent usage
+        - Destinations
+        - Build artifacts
+        - Scheduled tasks
+        - Outgoing HTTP calls
+        - Android
+        - Docker Compose
+        - Mule 3
+        - Repository launchers
+        - Command-line diagnostics
+        - Building the app
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+      placeholder: Output of git rev-parse --short HEAD
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac type
+      placeholder: macOS 15.5, Apple silicon
+    validations:
+      required: true
+  - type: input
+    id: xcode
+    attributes:
+      label: Xcode version
+      description: Needed for build problems.
+  - type: textarea
+    id: project
+    attributes:
+      label: Affected project
+      description: Its stack and relevant files. A small public repository that shows the problem helps most.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or diagnostics
+      description: Output of --readiness-scan is useful for detection and setup problems. Review it for private data first.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I removed private data from this report.
+          required: true

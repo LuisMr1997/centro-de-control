@@ -1,0 +1,55 @@
+name: Feature request
+description: Suggest an improvement, a new stack or an integration
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve?
+      description: Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of request
+      options:
+        - New stack or recipe
+        - New terminal, editor or agent
+        - Improvement to an existing feature
+        - New feature
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: stack
+    attributes:
+      label: Stack details
+      description: For a new stack, list the files that identify it, its install and development commands, and a public example repository.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Many stacks can be added today with a user recipe. See docs/recipes.md.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: This request contains no private data.
+          required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this.
