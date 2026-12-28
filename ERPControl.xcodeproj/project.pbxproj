@@ -1,0 +1,111 @@
+// !$*UTF8*$!
+// macOS SwiftUI app project (objectVersion 77, file-system-synchronized groups).
+// App sources live in ./ERPControl/, Swift Testing unit tests (hosted by the app) in ./ERPControlTests/.
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A10000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ERPControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; path = ERPControl; sourceTree = "<group>"; };
+		A10000000000000000000010 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ERPControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000011 = {isa = PBXFileSystemSynchronizedRootGroup; path = ERPControlTests; sourceTree = "<group>"; };
+		A10000000000000000000012 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000013 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000014 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000019 = {isa = PBXContainerItemProxy; containerPortal = A1000000000000000000000A; proxyType = 1; remoteGlobalIDString = A10000000000000000000006; remoteInfo = ERPControl; };
+		A1000000000000000000001A = {isa = PBXTargetDependency; target = A10000000000000000000006; targetProxy = A10000000000000000000019; };
+		A10000000000000000000003 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000004 = {isa = PBXGroup; children = (A10000000000000000000002, A10000000000000000000011, A10000000000000000000005); sourceTree = "<group>"; };
+		A10000000000000000000005 = {isa = PBXGroup; children = (A10000000000000000000001, A10000000000000000000010); name = Products; sourceTree = "<group>"; };
+		A10000000000000000000006 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000007;
+			buildPhases = (A10000000000000000000008, A10000000000000000000003, A10000000000000000000009);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A10000000000000000000002);
+			name = ERPControl;
+			productName = ERPControl;
+			productReference = A10000000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000015 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000016;
+			buildPhases = (A10000000000000000000012, A10000000000000000000013, A10000000000000000000014);
+			buildRules = ();
+			dependencies = (A1000000000000000000001A);
+			fileSystemSynchronizedGroups = (A10000000000000000000011);
+			name = ERPControlTests;
+			productName = ERPControlTests;
+			productReference = A10000000000000000000010;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A1000000000000000000000A = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700;
+				TargetAttributes = {A10000000000000000000015 = {TestTargetID = A10000000000000000000006; }; }; };
+			buildConfigurationList = A1000000000000000000000B;
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (es, en, Base);
+			mainGroup = A10000000000000000000004;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A10000000000000000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A10000000000000000000006, A10000000000000000000015);
+		};
+		A10000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000000C = {isa = XCBuildConfiguration; buildSettings = {
+			CLANG_ENABLE_MODULES = YES; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GCC_OPTIMIZATION_LEVEL = 0; GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");
+			MACOSX_DEPLOYMENT_TARGET = 15.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = macosx;
+			SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)"; SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+		}; name = Debug; };
+		A1000000000000000000000D = {isa = XCBuildConfiguration; buildSettings = {
+			CLANG_ENABLE_MODULES = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_NS_ASSERTIONS = NO; ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			MACOSX_DEPLOYMENT_TARGET = 15.0; SDKROOT = macosx; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES;
+		}; name = Release; };
+		A1000000000000000000000E = {isa = XCBuildConfiguration; buildSettings = {
+			CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "ERPControl Local"; COMBINE_HIDPI_IMAGES = YES; CURRENT_PROJECT_VERSION = 1; ENABLE_PREVIEWS = YES;
+			ENABLE_APP_SANDBOX = NO; ENABLE_HARDENED_RUNTIME = NO; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Centro de Control de Desarrollo"; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+			MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.luismarin.ERPControl; PRODUCT_NAME = "Centro de Control";
+			SWIFT_APPROACHABLE_CONCURRENCY = YES; SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 6.0;
+		}; name = Debug; };
+		A1000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {
+			CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "ERPControl Local"; COMBINE_HIDPI_IMAGES = YES; CURRENT_PROJECT_VERSION = 1; ENABLE_PREVIEWS = YES;
+			ENABLE_APP_SANDBOX = NO; ENABLE_HARDENED_RUNTIME = NO; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Centro de Control de Desarrollo"; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+			MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.luismarin.ERPControl; PRODUCT_NAME = "Centro de Control";
+			SWIFT_APPROACHABLE_CONCURRENCY = YES; SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 6.0;
+		}; name = Release; };
+		A10000000000000000000017 = {isa = XCBuildConfiguration; buildSettings = {
+			CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "ERPControl Local"; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0;
+			ENABLE_APP_SANDBOX = NO; ENABLE_HARDENED_RUNTIME = NO; GENERATE_INFOPLIST_FILE = YES;
+			BUNDLE_LOADER = "$(TEST_HOST)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Centro de Control.app/Contents/MacOS/Centro de Control";
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks", "@loader_path/../Frameworks");
+			PRODUCT_BUNDLE_IDENTIFIER = com.luismarin.ERPControlTests; PRODUCT_NAME = "$(TARGET_NAME)";
+			SWIFT_APPROACHABLE_CONCURRENCY = YES; SWIFT_EMIT_LOC_STRINGS = NO; SWIFT_VERSION = 6.0;
+		}; name = Debug; };
+		A10000000000000000000018 = {isa = XCBuildConfiguration; buildSettings = {
+			CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = "ERPControl Local"; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0;
+			ENABLE_APP_SANDBOX = NO; ENABLE_HARDENED_RUNTIME = NO; GENERATE_INFOPLIST_FILE = YES;
+			BUNDLE_LOADER = "$(TEST_HOST)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Centro de Control.app/Contents/MacOS/Centro de Control";
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks", "@loader_path/../Frameworks");
+			PRODUCT_BUNDLE_IDENTIFIER = com.luismarin.ERPControlTests; PRODUCT_NAME = "$(TARGET_NAME)";
+			SWIFT_APPROACHABLE_CONCURRENCY = YES; SWIFT_EMIT_LOC_STRINGS = NO; SWIFT_VERSION = 6.0;
+		}; name = Release; };
+		A10000000000000000000016 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000017, A10000000000000000000018); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000007 = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000E, A1000000000000000000000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000C, A1000000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = A1000000000000000000000A;
+}

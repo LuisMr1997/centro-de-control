@@ -1,0 +1,577 @@
+{
+  "version": 1,
+  "about": "Real public repos pinned by commit, with the destinations (S29a) a person reads in their config files. Keys are 'file:KEY' relative to the detection root (repo or subdir). See README.md next to this file.",
+  "repos": [
+    {
+      "id": "spring-petclinic",
+      "repo": "https://github.com/spring-projects/spring-petclinic",
+      "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+      "stack": "Spring Boot profiles",
+      "notes": "src/main/resources/application-mysql.properties and application-postgres.properties hold spring.datasource.* (Spring ${VAR:default} placeholders); application.properties holds no endpoint (H2 by default), so it is no environment. 'database' only names the SQL script folder.",
+      "expected": {
+        "services": [
+          {"name": "database", "keys": [
+            "src/main/resources/application-mysql.properties:spring.datasource.url",
+            "src/main/resources/application-mysql.properties:spring.datasource.username",
+            "src/main/resources/application-mysql.properties:spring.datasource.password",
+            "src/main/resources/application-postgres.properties:spring.datasource.url",
+            "src/main/resources/application-postgres.properties:spring.datasource.username",
+            "src/main/resources/application-postgres.properties:spring.datasource.password"
+          ]}
+        ],
+        "environments": [
+          {"name": "mysql", "files": ["src/main/resources/application-mysql.properties"]},
+          {"name": "postgres", "files": ["src/main/resources/application-postgres.properties"]}
+        ],
+        "unboundKeysAllowed": ["*:database", "docker-compose.yml:*", "pom.xml:*"]
+      }
+    },
+    {
+      "id": "ruoyi-vue-plus",
+      "repo": "https://github.com/dromara/RuoYi-Vue-Plus",
+      "commit": "835246ebeb7b70ee9b5c9b8dd20c935f736be4d2",
+      "stack": "Maven multi-module profiles",
+      "extraKeys": "report",
+      "notes": "Root pom.xml declares Maven profiles local/dev/prod (profiles.active, monitor.username/password). Modules ruoyi-admin, ruoyi-extend/ruoyi-snailjob-server and ruoyi-extend/ruoyi-snailai-server each have application-dev.yml / application-prod.yml; the three modules point at the same MySQL (jdbc:mysql://localhost:3306/ry-vue) and the same Spring Boot Admin (http://localhost:9090/admin). Only the three clearest services are required; the many other endpoints (snail-job, mail, justauth, mqtt, easy-es, minio, mcp...) are reported, not failed (extraKeys=report).",
+      "expected": {
+        "services": [
+          {"name": "mysql", "keys": [
+            "ruoyi-admin/src/main/resources/application-dev.yml:spring.datasource.dynamic.datasource.master.url",
+            "ruoyi-admin/src/main/resources/application-dev.yml:spring.datasource.dynamic.datasource.master.username",
+            "ruoyi-admin/src/main/resources/application-dev.yml:spring.datasource.dynamic.datasource.master.password",
+            "ruoyi-admin/src/main/resources/application-prod.yml:spring.datasource.dynamic.datasource.master.url",
+            "ruoyi-admin/src/main/resources/application-prod.yml:spring.datasource.dynamic.datasource.master.username",
+            "ruoyi-admin/src/main/resources/application-prod.yml:spring.datasource.dynamic.datasource.master.password",
+            "ruoyi-extend/ruoyi-snailjob-server/src/main/resources/application-dev.yml:spring.datasource.url",
+            "ruoyi-extend/ruoyi-snailjob-server/src/main/resources/application-prod.yml:spring.datasource.url",
+            "ruoyi-extend/ruoyi-snailai-server/src/main/resources/application-dev.yml:spring.datasource.url",
+            "ruoyi-extend/ruoyi-snailai-server/src/main/resources/application-prod.yml:spring.datasource.url"
+          ]},
+          {"name": "redis", "keys": [
+            "ruoyi-admin/src/main/resources/application-dev.yml:spring.data.redis.host",
+            "ruoyi-admin/src/main/resources/application-dev.yml:spring.data.redis.port",
+            "ruoyi-admin/src/main/resources/application-dev.yml:spring.data.redis.password",
+            "ruoyi-admin/src/main/resources/application-prod.yml:spring.data.redis.host",
+            "ruoyi-admin/src/main/resources/application-prod.yml:spring.data.redis.port",
+            "ruoyi-admin/src/main/resources/application-prod.yml:spring.data.redis.password"
+          ]},
+          {"name": "spring-boot-admin", "keys": [
+            "ruoyi-admin/src/main/resources/application-dev.yml:spring.boot.admin.client.url",
+            "ruoyi-admin/src/main/resources/application-prod.yml:spring.boot.admin.client.url"
+          ]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [
+            "ruoyi-admin/src/main/resources/application-dev.yml",
+            "ruoyi-extend/ruoyi-snailjob-server/src/main/resources/application-dev.yml",
+            "ruoyi-extend/ruoyi-snailai-server/src/main/resources/application-dev.yml"
+          ]},
+          {"name": "Producción", "files": [
+            "ruoyi-admin/src/main/resources/application-prod.yml",
+            "ruoyi-extend/ruoyi-snailjob-server/src/main/resources/application-prod.yml",
+            "ruoyi-extend/ruoyi-snailai-server/src/main/resources/application-prod.yml"
+          ]}
+        ],
+        "unboundKeysAllowed": [
+          "*:spring.datasource.username", "*:spring.datasource.password",
+          "*:spring.boot.admin.client.url", "*:spring.boot.admin.client.username", "*:spring.boot.admin.client.password",
+          "*:spring.profiles.active", "*:server.port", "pom.xml:*"
+        ]
+      }
+    },
+    {
+      "id": "eladmin",
+      "repo": "https://github.com/elunez/eladmin",
+      "commit": "646c58c30f2e9aecf998b054f05f4d9ba0008995",
+      "stack": "Maven multi-module profiles",
+      "notes": "Multi-module Maven (eladmin-common/-logging/-system/-tools/-generator) without pom profiles; Spring profiles live in eladmin-system/src/main/resources/config/application-{dev,prod}.yml (prod uses ${DB_HOST:localhost} placeholders). Redis is only in the shared application.yml (no environment of its own). amz.s3 endPoint/domain are the same S3 host.",
+      "expected": {
+        "services": [
+          {"name": "mysql", "keys": [
+            "eladmin-system/src/main/resources/config/application-dev.yml:spring.datasource.druid.url",
+            "eladmin-system/src/main/resources/config/application-dev.yml:spring.datasource.druid.username",
+            "eladmin-system/src/main/resources/config/application-dev.yml:spring.datasource.druid.password",
+            "eladmin-system/src/main/resources/config/application-prod.yml:spring.datasource.druid.url",
+            "eladmin-system/src/main/resources/config/application-prod.yml:spring.datasource.druid.username",
+            "eladmin-system/src/main/resources/config/application-prod.yml:spring.datasource.druid.password"
+          ]},
+          {"name": "redis", "keys": [
+            "eladmin-system/src/main/resources/config/application.yml:spring.redis.host",
+            "eladmin-system/src/main/resources/config/application.yml:spring.redis.port"
+          ]},
+          {"name": "s3", "keys": [
+            "eladmin-system/src/main/resources/config/application-dev.yml:amz.s3.endPoint",
+            "eladmin-system/src/main/resources/config/application-dev.yml:amz.s3.domain",
+            "eladmin-system/src/main/resources/config/application-prod.yml:amz.s3.endPoint",
+            "eladmin-system/src/main/resources/config/application-prod.yml:amz.s3.domain"
+          ]}
+        ],
+        "environments": [
+          {"name": "Local", "files": ["eladmin-system/src/main/resources/config/application-dev.yml"]},
+          {"name": "Producción", "files": ["eladmin-system/src/main/resources/config/application-prod.yml"]}
+        ],
+        "unboundKeysAllowed": [
+          "*:spring.redis.password", "*:spring.redis.database", "*:amz.s3.accessKey", "*:amz.s3.secretKey",
+          "*:amz.s3.region", "*:amz.s3.defaultBucket", "*:spring.datasource.druid.stat-view-servlet.login-*",
+          "*:server.port", "*:spring.profiles.active", "*:jwt.*", "*:rsa.*", "*pom.xml:*"
+        ]
+      }
+    },
+    {
+      "id": "eshoponweb-publicapi",
+      "repo": "https://github.com/dotnet-architecture/eShopOnWeb",
+      "commit": "4da8212117e87d808d4bbc7da6286fd2147ce606",
+      "subdir": "src/PublicApi",
+      "stack": ".NET appsettings",
+      "notes": "src/PublicApi/appsettings.json (base, localdb), appsettings.Development.json and appsettings.Docker.json. Both connection strings point at the same SQL Server in every file (one service). JSON keys use '.' for nesting (the checker also accepts ':' and '__').",
+      "expected": {
+        "services": [
+          {"name": "public-api", "keys": [
+            "appsettings.json:baseUrls.apiBase",
+            "appsettings.Development.json:baseUrls.apiBase",
+            "appsettings.Docker.json:baseUrls.apiBase"
+          ]},
+          {"name": "web", "keys": [
+            "appsettings.json:baseUrls.webBase",
+            "appsettings.Development.json:baseUrls.webBase",
+            "appsettings.Docker.json:baseUrls.webBase"
+          ]},
+          {"name": "sqlserver", "keys": [
+            "appsettings.json:ConnectionStrings.CatalogConnection",
+            "appsettings.json:ConnectionStrings.IdentityConnection",
+            "appsettings.Docker.json:ConnectionStrings.CatalogConnection",
+            "appsettings.Docker.json:ConnectionStrings.IdentityConnection"
+          ]}
+        ],
+        "environments": [
+          {"name": "Local", "files": ["appsettings.Development.json"]},
+          {"name": "Docker", "files": ["appsettings.Docker.json"]}
+        ],
+        "unboundKeysAllowed": ["*:CatalogBaseUrl", "*:Logging.*", "Dockerfile:*"]
+      }
+    },
+    {
+      "id": "clean-architecture-web",
+      "repo": "https://github.com/jasontaylordev/CleanArchitecture",
+      "commit": "f65beac1f1f4c295c6e5599d41751be0c12874d5",
+      "subdir": "src/Web",
+      "stack": ".NET appsettings",
+      "notes": "src/Web/appsettings.json (SQLite default) plus one appsettings.<Provider>.json per database provider (PostgreSQL, SQLServer, SQLite): the suffix is the environment name. ClientApp-React/.env and .env.development hold only comments.",
+      "expected": {
+        "services": [
+          {"name": "database", "keys": [
+            "appsettings.json:ConnectionStrings.CleanArchitectureDb",
+            "appsettings.PostgreSQL.json:ConnectionStrings.CleanArchitectureDb",
+            "appsettings.SQLServer.json:ConnectionStrings.CleanArchitectureDb",
+            "appsettings.SQLite.json:ConnectionStrings.CleanArchitectureDb"
+          ]}
+        ],
+        "environments": [
+          {"name": "PostgreSQL", "files": ["appsettings.PostgreSQL.json"]},
+          {"name": "SQLServer", "files": ["appsettings.SQLServer.json"]},
+          {"name": "SQLite", "files": ["appsettings.SQLite.json"]}
+        ],
+        "unboundKeysAllowed": ["*:Logging.*", "*:AllowedHosts", "ClientApp*"]
+      }
+    },
+    {
+      "id": "full-stack-fastapi",
+      "repo": "https://github.com/fastapi/full-stack-fastapi-template",
+      "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+      "stack": "Docker Compose",
+      "notes": "Committed .env read by compose.yml (${VAR} interpolation) and the backend; frontend/.env is the Vite app's (VITE_API_URL). MAILPIT_HOST is the mail catcher web UI: same Mailpit as SMTP_HOST or not is a judgement call, so it is tolerated either way.",
+      "expected": {
+        "services": [
+          {"name": "postgres", "keys": [".env:DATABASE_URL", ".env:POSTGRES_PASSWORD"]},
+          {"name": "smtp", "keys": [".env:SMTP_HOST", ".env:SMTP_PORT"]},
+          {"name": "api", "keys": ["frontend/.env:VITE_API_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env", "frontend/.env"]}
+        ],
+        "unboundKeysAllowed": [
+          ".env:FASTAPI_ENV", ".env:PROJECT_NAME", ".env:SECRET_KEY", ".env:FIRST_SUPERUSER", ".env:FIRST_SUPERUSER_PASSWORD",
+          ".env:EMAILS_FROM_EMAIL", ".env:SMTP_TLS", "frontend/.env:MAILPIT_HOST", "compose*.yml:*"
+        ]
+      }
+    },
+    {
+      "id": "nestjs-prisma-starter",
+      "repo": "https://github.com/notiz-dev/nestjs-prisma-starter",
+      "commit": "225e5a906865df237a681c1ad228a3ecf2909326",
+      "stack": "NestJS",
+      "materialize": [{"from": ".env.example", "to": ".env"}],
+      "notes": "Real .env is gitignored: .env.example is the shape (README: cp .env.example .env), loaded by @nestjs/config and by docker-compose*.yml env_file: .env. DATABASE_URL is built from the other keys with ${...}.",
+      "expected": {
+        "services": [
+          {"name": "postgres", "keys": [".env:DB_HOST", ".env:DB_PORT", ".env:POSTGRES_USER", ".env:POSTGRES_PASSWORD", ".env:DATABASE_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [".env:POSTGRES_DB", ".env:DB_SCHEMA", ".env:PORT", ".env:JWT_*", "docker-compose*.yml:*"]
+      }
+    },
+    {
+      "id": "nestjs-boilerplate",
+      "repo": "https://github.com/brocoders/nestjs-boilerplate",
+      "commit": "9620f159eefe38f47747d02ab162852367c5472c",
+      "stack": "NestJS",
+      "materialize": [{"from": "env-example-relational", "to": ".env"}],
+      "notes": "ConfigModule reads .env; the template has a non-standard name env-example-relational (README: cp env-example-relational .env). FRONTEND_DOMAIN and APP_CORS_ORIGINS are the web front (S29a), BACKEND_DOMAIN is the API's own public URL, WORKER_HOST is Redis.",
+      "expected": {
+        "services": [
+          {"name": "frontend", "keys": [".env:FRONTEND_DOMAIN", ".env:APP_CORS_ORIGINS"]},
+          {"name": "backend", "keys": [".env:BACKEND_DOMAIN"]},
+          {"name": "postgres", "keys": [".env:DATABASE_HOST", ".env:DATABASE_PORT", ".env:DATABASE_USERNAME", ".env:DATABASE_PASSWORD"]},
+          {"name": "mail", "keys": [".env:MAIL_HOST", ".env:MAIL_PORT"]},
+          {"name": "redis", "keys": [".env:WORKER_HOST"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [
+          ".env:NODE_ENV", ".env:APP_PORT", ".env:APP_NAME", ".env:API_PREFIX", ".env:APP_FALLBACK_LANGUAGE", ".env:APP_HEADER_LANGUAGE",
+          ".env:DATABASE_TYPE", ".env:DATABASE_NAME", ".env:DATABASE_SYNCHRONIZE", ".env:DATABASE_MAX_CONNECTIONS", ".env:DATABASE_SSL_ENABLED",
+          ".env:DATABASE_REJECT_UNAUTHORIZED", ".env:DATABASE_CA", ".env:DATABASE_KEY", ".env:DATABASE_CERT", ".env:DATABASE_URL",
+          ".env:FILE_DRIVER", ".env:ACCESS_KEY_ID", ".env:SECRET_ACCESS_KEY", ".env:AWS_*", ".env:MAIL_USER", ".env:MAIL_PASSWORD",
+          ".env:MAIL_IGNORE_TLS", ".env:MAIL_SECURE", ".env:MAIL_REQUIRE_TLS", ".env:MAIL_DEFAULT_*", ".env:MAIL_CLIENT_PORT",
+          ".env:AUTH_*", ".env:FACEBOOK_*", ".env:GOOGLE_*", ".env:APPLE_*", "env-example-*:*", "docker-compose*.yaml:*"
+        ]
+      }
+    },
+    {
+      "id": "immich-docker",
+      "repo": "https://github.com/immich-app/immich",
+      "commit": "2b9bb9d259b6d2aaf9b810e6078bbd0aef9e1a60",
+      "subdir": "docker",
+      "stack": "Docker Compose",
+      "materialize": [{"from": "example.env", "to": ".env"}],
+      "notes": "docker/docker-compose.yml loads env_file: .env in immich-server and immich-machine-learning; the shape is docker/example.env (docs: cp example.env .env). Postgres has no host key (compose service name), only credentials.",
+      "expected": {
+        "services": [
+          {"name": "postgres", "keys": [".env:DB_USERNAME", ".env:DB_PASSWORD"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [".env:DB_DATABASE_NAME", ".env:DB_DATA_LOCATION", ".env:UPLOAD_LOCATION", ".env:IMMICH_VERSION", "example.env:*", "docker-compose*.yml:*", "hwaccel*:*", "prometheus.yml:*"]
+      }
+    },
+    {
+      "id": "laravel",
+      "repo": "https://github.com/laravel/laravel",
+      "commit": "f32d7019cbd0ab0c378b3154c551d0c60c553ebc",
+      "stack": "Laravel",
+      "materialize": [{"from": ".env.example", "to": ".env"}],
+      "notes": ".env.example -> .env (composer post-root-package-install does the copy). DB_CONNECTION=sqlite and the DB_* host keys are commented out, so the database is not required. 'null' and empty values are tolerated.",
+      "expected": {
+        "services": [
+          {"name": "redis", "keys": [".env:REDIS_HOST", ".env:REDIS_PORT"]},
+          {"name": "mail", "keys": [".env:MAIL_HOST", ".env:MAIL_PORT"]},
+          {"name": "memcached", "keys": [".env:MEMCACHED_HOST"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [
+          ".env:APP_*", ".env:REDIS_PASSWORD", ".env:REDIS_CLIENT", ".env:MAIL_USERNAME", ".env:MAIL_PASSWORD", ".env:MAIL_SCHEME",
+          ".env:MAIL_MAILER", ".env:MAIL_FROM_*", ".env:AWS_*", ".env:DB_*", ".env:BCRYPT_ROUNDS", ".env:LOG_*", ".env:SESSION_*",
+          ".env:BROADCAST_CONNECTION", ".env:FILESYSTEM_DISK", ".env:QUEUE_CONNECTION", ".env:CACHE_STORE", ".env:VITE_APP_NAME"
+        ]
+      }
+    },
+    {
+      "id": "maybe",
+      "repo": "https://github.com/maybe-finance/maybe",
+      "commit": "77b5469832758d1cbee1a940f3012a1ae1c74cd3",
+      "stack": "Rails",
+      "materialize": [{"from": ".env.example", "to": ".env"}],
+      "notes": "config/database.yml reads DB_HOST/DB_PORT/POSTGRES_USER/POSTGRES_PASSWORD through ERB ENV.fetch; the values live in .env (shape: .env.example). config/credentials.yml.enc is encrypted (no expectation). SMTP_* are empty except the port.",
+      "expected": {
+        "services": [
+          {"name": "postgres", "keys": [".env:DB_HOST", ".env:DB_PORT", ".env:POSTGRES_USER", ".env:POSTGRES_PASSWORD"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [
+          ".env:SMTP_*", ".env:PORT", ".env:SELF_HOSTED", ".env:SECRET_KEY_BASE", ".env:SYNTH_API_KEY", ".env:EMAIL_SENDER", ".env:APP_DOMAIN",
+          "config/database.yml:*", ".devcontainer/*"
+        ]
+      }
+    },
+    {
+      "id": "bakerydemo",
+      "repo": "https://github.com/wagtail/bakerydemo",
+      "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
+      "stack": "Django",
+      "materialize": [{"from": ".env.example", "to": ".env"}],
+      "notes": "Django settings (bakerydemo/settings/base.py) read DATABASE_URL/REDIS_URL from the environment without file defaults; the only file values are .env.example's WAGTAIL_CLI_BASE_URL (the site's own API) and its token. docker-compose.yml 'environment:' blocks are tolerated.",
+      "expected": {
+        "services": [
+          {"name": "wagtail-api", "keys": [".env:WAGTAIL_CLI_BASE_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [".env:WAGTAIL_CLI_TOKEN", "docker-compose.yml:*"]
+      }
+    },
+    {
+      "id": "django-styleguide",
+      "repo": "https://github.com/HackSoftware/Django-Styleguide-Example",
+      "commit": "a70ef43d7df03706c1211d4fcfd70b4b0120ba1e",
+      "stack": "Django",
+      "materialize": [{"from": ".env.example", "to": ".env"}],
+      "notes": "Negative control: every endpoint lives as a default inside config/django/base.py and config/settings/*.py (env.db('DATABASE_URL', default=...)); .env.example only has empty values and strategy switches. Nothing may be bound.",
+      "expected": {
+        "services": [],
+        "environments": [],
+        "unboundKeysAllowed": ["docker-compose.yml:*"]
+      }
+    },
+    {
+      "id": "vue-element-admin",
+      "repo": "https://github.com/PanJiaChen/vue-element-admin",
+      "commit": "6858a9ad67483025f6a9432a926beb9327037be3",
+      "stack": "Vue CLI .env modes",
+      "notes": ".env.development / .env.staging / .env.production each set VUE_APP_BASE_API (relative paths proxied to the API). ENV is a flag.",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": [".env.development:VUE_APP_BASE_API", ".env.staging:VUE_APP_BASE_API", ".env.production:VUE_APP_BASE_API"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env.development"]},
+          {"name": "Pruebas", "files": [".env.staging"]},
+          {"name": "Producción", "files": [".env.production"]}
+        ],
+        "unboundKeysAllowed": ["*:ENV", "*:NODE_ENV"]
+      }
+    },
+    {
+      "id": "vue-pure-admin",
+      "repo": "https://github.com/pure-admin/vue-pure-admin",
+      "commit": "fae75ad1cd52d11a7279931ef5bba2b80e363c7b",
+      "stack": "Vite .env modes",
+      "notes": "Negative control for Vite: .env, .env.development, .env.staging, .env.production only hold build switches (VITE_PUBLIC_PATH, VITE_ROUTER_HISTORY, VITE_CDN, VITE_COMPRESSION, VITE_HIDE_HOME) and the dev server's own port. No service may be bound.",
+      "expected": {
+        "services": [],
+        "environments": [],
+        "unboundKeysAllowed": ["*:VITE_PORT"]
+      }
+    },
+    {
+      "id": "next-docker-multi-env",
+      "repo": "https://github.com/vercel/next.js",
+      "commit": "63afeee02c29793744c819671c82bbb32b1ffebb",
+      "subdir": "examples/with-docker-multi-env",
+      "stack": "Next.js several .env",
+      "notes": "The .sample files ARE the per-environment files (README: 'Enter the values in the .env.development.sample, .env.staging.sample, .env.production.sample files to be used for each environment'; each docker/<env>/Dockerfile copies its .sample to .env.production). .env is the local one. Not materialized on purpose.",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": [
+            ".env:NEXT_PUBLIC_API_URL", ".env.development.sample:NEXT_PUBLIC_API_URL",
+            ".env.staging.sample:NEXT_PUBLIC_API_URL", ".env.production.sample:NEXT_PUBLIC_API_URL"
+          ]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env", ".env.development.sample"]},
+          {"name": "Pruebas", "files": [".env.staging.sample"]},
+          {"name": "Producción", "files": [".env.production.sample"]}
+        ],
+        "unboundKeysAllowed": ["docker/*"]
+      }
+    },
+    {
+      "id": "supabase-nextjs-user-management",
+      "repo": "https://github.com/supabase/supabase",
+      "commit": "0af0e9aed420f1b44b808bd693f1c715a5ed4810",
+      "subdir": "examples/user-management/nextjs-user-management",
+      "stack": "Supabase",
+      "materialize": [{"from": ".env.example", "to": ".env.local"}, {"from": ".env.production.example", "to": ".env.production"}],
+      "notes": "README: cp .env.example .env.local (local stack on 127.0.0.1:54321) and cp .env.production.example .env.production (your-project.supabase.co). The production site URLs are '<your-vercel-project-name>' placeholders, so they are tolerated. supabase/config.toml is the local stack's ports.",
+      "expected": {
+        "services": [
+          {"name": "supabase", "keys": [".env.local:NEXT_PUBLIC_SUPABASE_URL", ".env.production:NEXT_PUBLIC_SUPABASE_URL"]},
+          {"name": "site", "keys": [".env.local:NEXT_SITE_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env.local"]},
+          {"name": "Producción", "files": [".env.production"]}
+        ],
+        "unboundKeysAllowed": ["*:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "*:NEXT_REDIRECT_URLS", ".env.production:NEXT_SITE_URL", ".env*.example:*", "supabase/*"]
+      }
+    },
+    {
+      "id": "firebase-mono-ts",
+      "repo": "https://github.com/0x80/typescript-monorepo",
+      "commit": "97af18908d83d4e020f36469a1523dc9589cb61e",
+      "stack": "Firebase",
+      "notes": "Turborepo + Firebase (mono-ts). apps/web/.env.development holds the Firebase web config of project demo-mono-ts; .firebaserc names the project; services/api/.env points Firestore at the emulator. NEXT_PUBLIC_DEMO_API_ENDPOINT is the project's own function served by the Functions emulator (own API vs Firebase is a judgement call: tolerated).",
+      "expected": {
+        "services": [
+          {"name": "firebase", "keys": [
+            "apps/web/.env.development:NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
+            "apps/web/.env.development:NEXT_PUBLIC_FIREBASE_PROJECT_ID",
+            "apps/web/.env.development:NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"
+          ]}
+        ],
+        "environments": [
+          {"name": "Local", "files": ["apps/web/.env.development"]}
+        ],
+        "unboundKeysAllowed": [
+          "*:NEXT_PUBLIC_FIREBASE_API_KEY", "*:NEXT_PUBLIC_FIREBASE_APP_ID", "*:NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
+          "*:NEXT_PUBLIC_DEMO_API_*", "*:NEXT_PUBLIC_USE_EMULATORS", "services/api/.env:FIRESTORE_EMULATOR_HOST",
+          "services/*/.env.mono-ts:*", ".firebaserc:*", "firebase.json:*"
+        ]
+      }
+    },
+    {
+      "id": "turborepo-starter",
+      "repo": "https://github.com/ejazahm3d/fullstack-turborepo-starter",
+      "commit": "56ac4e1202026fecddbb5c78fdaf061afbdcbd35",
+      "stack": "Monorepo turborepo",
+      "materialize": [{"from": "apps/api/.env.example", "to": "apps/api/.env"}, {"from": "apps/web/.env.example", "to": "apps/web/.env"}],
+      "notes": "Per-app env files: apps/api/.env.example (DATABASE_URL for Prisma) and apps/web/.env.example (empty). Detection must look inside apps/*.",
+      "expected": {
+        "services": [
+          {"name": "postgres", "keys": ["apps/api/.env:DATABASE_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": ["apps/api/.env"]}
+        ],
+        "unboundKeysAllowed": ["docker-compose.yml:*"]
+      }
+    },
+    {
+      "id": "create-t3-turbo",
+      "repo": "https://github.com/t3-oss/create-t3-turbo",
+      "commit": "8f945b7bb3bfb3ca8358d48b1ff0214079bc11ee",
+      "stack": "Monorepo turborepo",
+      "materialize": [{"from": ".env.example", "to": ".env"}],
+      "notes": "One root .env shared by apps/nextjs, apps/expo, apps/tanstack-start (README: cp .env.example .env). POSTGRES_URL is a Supabase pooler URL ([USERNAME]/[PASSWORD] placeholders); AUTH_* are secrets.",
+      "expected": {
+        "services": [
+          {"name": "postgres", "keys": [".env:POSTGRES_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [".env:AUTH_*"]
+      }
+    },
+    {
+      "id": "rn-obytes",
+      "repo": "https://github.com/obytes/react-native-template-obytes",
+      "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
+      "stack": "Expo",
+      "notes": "Expo app.config.ts + env.ts (zod) read the committed .env; EXPO_PUBLIC_API_URL is the backend. EXPO_PUBLIC_APP_ENV selects bundle ids, not a host.",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": [".env:EXPO_PUBLIC_API_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env"]}
+        ],
+        "unboundKeysAllowed": [".env:EXPO_PUBLIC_APP_ENV", ".env:EXPO_PUBLIC_VAR_*", ".env:SECRET_KEY", ".env:APP_BUILD_ONLY_VAR"]
+      }
+    },
+    {
+      "id": "flutter-auth-app",
+      "repo": "https://github.com/lazycatlabs/flutter_auth_app",
+      "commit": "1f04e4877f4829a3ab0e01629c463503c126113a",
+      "stack": "Flutter",
+      "notes": "flutter run --dart-define-from-file .env.stg.json / .env.prd.json (README): JSON files, one per environment; BASE_URL is the API, the ANDROID_*/IOS_* keys are the Firebase project (sample-49e7c vs mobile-app-bd59b).",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": [".env.stg.json:BASE_URL", ".env.prd.json:BASE_URL"]},
+          {"name": "firebase", "keys": [
+            ".env.stg.json:ANDROID_PROJECT_ID", ".env.stg.json:ANDROID_STORAGE_BUCKET",
+            ".env.prd.json:ANDROID_PROJECT_ID", ".env.prd.json:ANDROID_STORAGE_BUCKET"
+          ]}
+        ],
+        "environments": [
+          {"name": "Pruebas", "files": [".env.stg.json"]},
+          {"name": "Producción", "files": [".env.prd.json"]}
+        ],
+        "unboundKeysAllowed": ["*:ENV", "*:CLIENT_ID", "*:CLIENT_SECRET", "*:ANDROID_*", "*:IOS_*"]
+      }
+    },
+    {
+      "id": "flutter-multi-env",
+      "repo": "https://github.com/Sameera-Perera/Flutter-Multi-Env",
+      "commit": "5f3f9a2c7e7c22884ec24c428fc3b24324235036",
+      "stack": "Flutter",
+      "notes": "flutter_dotenv: pubspec.yaml assets .env.dev/.env.staging/.env.prod, lib/main.dart loads '.env.$env'; BASE_URL in each (staging = prod value).",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": [".env.dev:BASE_URL", ".env.staging:BASE_URL", ".env.prod:BASE_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": [".env.dev"]},
+          {"name": "Pruebas", "files": [".env.staging"]},
+          {"name": "Producción", "files": [".env.prod"]}
+        ],
+        "unboundKeysAllowed": []
+      }
+    },
+    {
+      "id": "flutter-base",
+      "repo": "https://github.com/rootstrap/flutter-base",
+      "commit": "a6a59548a02657d3cb3c33cca92df1d72fcc43aa",
+      "subdir": "app",
+      "stack": "Flutter",
+      "notes": "flutter_dotenv with files named env/.<envName> (lib/main/env/env_config.dart: 'env/.$envName'); only env/.dev is committed (API_URL). env/.env.example is a template with API_URL_DEV/QA/PROD in one file and is not read.",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": ["env/.dev:API_URL"]}
+        ],
+        "environments": [
+          {"name": "Local", "files": ["env/.dev"]}
+        ],
+        "unboundKeysAllowed": ["env/.dev:SECRET_KEY", "env/.dev:ENV", "env/.env.example:*"]
+      }
+    },
+    {
+      "id": "android-talkdesk-sample",
+      "repo": "https://github.com/Talkdesk/context-sample-app-android",
+      "commit": "c12a166acac3d44919c5ca9bb21ed81b5074324e",
+      "stack": "Android",
+      "notes": "gradle.properties TALKDESK_API_BASE_URL -> app/build.gradle buildConfigField API_BASE_URL; token and phone are empty. gradle.properties is not an environment file.",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": ["gradle.properties:TALKDESK_API_BASE_URL"]}
+        ],
+        "environments": [],
+        "unboundKeysAllowed": ["gradle.properties:TALKDESK_AUTH_TOKEN", "gradle.properties:TALKDESK_PHONE_NUMBER", "gradle.properties:org.gradle.*"]
+      }
+    },
+    {
+      "id": "android-gank",
+      "repo": "https://github.com/YeungKC/Gank.io-for-Kotlin-Android",
+      "commit": "d30411da31efb869a5e194ec6fea2534f024be47",
+      "stack": "Android",
+      "notes": "gradle.properties API_BASE_URL -> app/build.gradle buildConfigField(\"String\", \"API_BASE_URL\", ...).",
+      "expected": {
+        "services": [
+          {"name": "api", "keys": ["gradle.properties:API_BASE_URL"]}
+        ],
+        "environments": [],
+        "unboundKeysAllowed": ["gradle.properties:org.gradle.*"]
+      }
+    },
+    {
+      "id": "nowinandroid",
+      "repo": "https://github.com/android/nowinandroid",
+      "commit": "2982e63cb691ad49cd009aab43dc206fee6699c2",
+      "stack": "Android",
+      "notes": "Negative control: BACKEND_URL comes from the gitignored local.properties (core/network/build.gradle.kts, fallback http://example.com in code); gradle.properties holds only build flags; app/google-services.json is a placeholder. Nothing may be bound.",
+      "expected": {
+        "services": [],
+        "environments": [],
+        "unboundKeysAllowed": ["app/google-services.json:*"]
+      }
+    }
+  ]
+}

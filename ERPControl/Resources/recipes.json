@@ -1,0 +1,2021 @@
+[
+ {
+  "id": "python-django",
+  "name": "Django",
+  "language": "Python",
+  "icon": "leaf",
+  "priority": 80,
+  "detect": {
+   "files": [
+    "manage.py"
+   ],
+   "any": [
+    "requirements.txt",
+    "pyproject.toml",
+    "Pipfile",
+    "requirements/base.txt"
+   ]
+  },
+  "runtime": {
+   "tool": "python",
+   "binary": "python3",
+   "fallback": "3.12",
+   "versionFrom": [
+    ".python-version~^([0-9]+\\.[0-9]+(\\.[0-9]+)?)",
+    ".tool-versions~^python ([0-9.]+)",
+    "runtime.txt~python-([0-9]+\\.[0-9]+)",
+    "pyproject.toml~requires-python\\s*=\\s*\"[^0-9]*([0-9]+\\.[0-9]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "uv",
+    "install": "mise use -g uv@latest",
+    "when": "uv.lock"
+   },
+   {
+    "command": "poetry",
+    "install": "mise use -g poetry@latest",
+    "when": "poetry.lock"
+   },
+   {
+    "command": "pipenv",
+    "install": "mise use -g pipenv@latest",
+    "when": "Pipfile"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "run": "uv sync"
+   },
+   {
+    "when": [
+     "poetry.lock"
+    ],
+    "run": "poetry install"
+   },
+   {
+    "when": [
+     "Pipfile"
+    ],
+    "run": "pipenv install --dev"
+   },
+   {
+    "when": [
+     "requirements.txt"
+    ],
+    "run": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+   },
+   {
+    "run": "python3 -m venv .venv && .venv/bin/pip install -e ."
+   }
+  ],
+  "installed": [
+   ".venv",
+   "venv"
+  ],
+  "after": [
+   {
+    "label": "Migraciones",
+    "run": "${X}python manage.py migrate"
+   }
+  ],
+  "exec": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "prefix": "uv run "
+   },
+   {
+    "when": [
+     "poetry.lock"
+    ],
+    "prefix": "poetry run "
+   },
+   {
+    "when": [
+     "Pipfile"
+    ],
+    "prefix": "pipenv run "
+   },
+   {
+    "when": [
+     "venv"
+    ],
+    "prefix": "venv/bin/"
+   },
+   {
+    "prefix": ".venv/bin/"
+   }
+  ],
+  "run": [
+   {
+    "label": "runserver",
+    "run": "${X}python manage.py runserver $PORT"
+   }
+  ],
+  "port": 8000,
+  "envGenerated": [
+   "SECRET_KEY",
+   "DJANGO_SECRET_KEY"
+  ],
+  "processes": [
+   "Python",
+   "python",
+   "python3"
+  ],
+  "badge": "Django",
+  "color": "#44B78B",
+  "artifacts": [
+   "staticfiles"
+  ]
+ },
+ {
+  "id": "python-fastapi",
+  "name": "FastAPI",
+  "language": "Python",
+  "icon": "bolt",
+  "priority": 75,
+  "detect": {
+   "contains": [
+    "pyproject.toml~fastapi",
+    "requirements.txt~^fastapi",
+    "requirements/*.txt~^fastapi"
+   ]
+  },
+  "runtime": {
+   "tool": "python",
+   "binary": "python3",
+   "fallback": "3.12",
+   "versionFrom": [
+    ".python-version~^([0-9]+\\.[0-9]+(\\.[0-9]+)?)",
+    ".tool-versions~^python ([0-9.]+)",
+    "pyproject.toml~requires-python\\s*=\\s*\"[^0-9]*([0-9]+\\.[0-9]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "uv",
+    "install": "mise use -g uv@latest",
+    "when": "uv.lock"
+   },
+   {
+    "command": "poetry",
+    "install": "mise use -g poetry@latest",
+    "when": "poetry.lock"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "run": "uv sync"
+   },
+   {
+    "when": [
+     "poetry.lock"
+    ],
+    "run": "poetry install"
+   },
+   {
+    "when": [
+     "requirements.txt"
+    ],
+    "run": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+   },
+   {
+    "run": "python3 -m venv .venv && .venv/bin/pip install -e ."
+   }
+  ],
+  "installed": [
+   ".venv",
+   "venv"
+  ],
+  "exec": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "prefix": "uv run "
+   },
+   {
+    "when": [
+     "poetry.lock"
+    ],
+    "prefix": "poetry run "
+   },
+   {
+    "when": [
+     "venv"
+    ],
+    "prefix": "venv/bin/"
+   },
+   {
+    "prefix": ".venv/bin/"
+   }
+  ],
+  "run": [
+   {
+    "label": "uvicorn --reload",
+    "run": "M=main:app; [ -f app/main.py ] && M=app.main:app; [ -f src/main.py ] && M=src.main:app; ${X}uvicorn \"$M\" --reload --port $PORT"
+   }
+  ],
+  "port": 8000,
+  "processes": [
+   "Python",
+   "python",
+   "python3",
+   "uvicorn"
+  ],
+  "badge": "FastAPI",
+  "color": "#009688"
+ },
+ {
+  "id": "python-flask",
+  "name": "Flask",
+  "language": "Python",
+  "icon": "flask",
+  "priority": 74,
+  "detect": {
+   "contains": [
+    "pyproject.toml~flask",
+    "requirements.txt~^flask"
+   ]
+  },
+  "runtime": {
+   "tool": "python",
+   "binary": "python3",
+   "fallback": "3.12",
+   "versionFrom": [
+    ".python-version~^([0-9]+\\.[0-9]+(\\.[0-9]+)?)",
+    ".tool-versions~^python ([0-9.]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "uv",
+    "install": "mise use -g uv@latest",
+    "when": "uv.lock"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "run": "uv sync"
+   },
+   {
+    "when": [
+     "requirements.txt"
+    ],
+    "run": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+   },
+   {
+    "run": "python3 -m venv .venv && .venv/bin/pip install -e ."
+   }
+  ],
+  "installed": [
+   ".venv",
+   "venv"
+  ],
+  "exec": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "prefix": "uv run "
+   },
+   {
+    "when": [
+     "venv"
+    ],
+    "prefix": "venv/bin/"
+   },
+   {
+    "prefix": ".venv/bin/"
+   }
+  ],
+  "run": [
+   {
+    "label": "flask run --debug",
+    "run": "${X}flask run --debug --port $PORT"
+   }
+  ],
+  "port": 5001,
+  "processes": [
+   "Python",
+   "python",
+   "python3"
+  ],
+  "badge": "Flask",
+  "color": "#3BABC3"
+ },
+ {
+  "id": "python-streamlit",
+  "name": "Streamlit",
+  "language": "Python",
+  "icon": "chart.bar",
+  "priority": 73,
+  "detect": {
+   "contains": [
+    "pyproject.toml~streamlit",
+    "requirements.txt~^streamlit"
+   ]
+  },
+  "runtime": {
+   "tool": "python",
+   "binary": "python3",
+   "fallback": "3.12",
+   "versionFrom": [
+    ".python-version~^([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
+   ]
+  },
+  "install": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "run": "uv sync"
+   },
+   {
+    "when": [
+     "requirements.txt"
+    ],
+    "run": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+   }
+  ],
+  "installed": [
+   ".venv"
+  ],
+  "exec": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "prefix": "uv run "
+   },
+   {
+    "prefix": ".venv/bin/"
+   }
+  ],
+  "run": [
+   {
+    "label": "streamlit run",
+    "run": "F=$(ls streamlit_app.py app.py main.py 2>/dev/null | head -1); ${X}streamlit run \"$F\" --server.port $PORT --server.headless true"
+   }
+  ],
+  "port": 8501,
+  "processes": [
+   "Python",
+   "python",
+   "python3"
+  ],
+  "badge": "Streamlit",
+  "color": "#FF4B4B"
+ },
+ {
+  "id": "python",
+  "name": "Python",
+  "language": "Python",
+  "icon": "chevron.left.forwardslash.chevron.right",
+  "priority": 40,
+  "detect": {
+   "any": [
+    "pyproject.toml",
+    "requirements.txt",
+    "setup.py",
+    "Pipfile",
+    "uv.lock"
+   ]
+  },
+  "runtime": {
+   "tool": "python",
+   "binary": "python3",
+   "fallback": "3.12",
+   "versionFrom": [
+    ".python-version~^([0-9]+\\.[0-9]+(\\.[0-9]+)?)",
+    ".tool-versions~^python ([0-9.]+)",
+    "pyproject.toml~requires-python\\s*=\\s*\"[^0-9]*([0-9]+\\.[0-9]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "uv",
+    "install": "mise use -g uv@latest",
+    "when": "uv.lock"
+   },
+   {
+    "command": "poetry",
+    "install": "mise use -g poetry@latest",
+    "when": "poetry.lock"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "run": "uv sync"
+   },
+   {
+    "when": [
+     "poetry.lock"
+    ],
+    "run": "poetry install"
+   },
+   {
+    "when": [
+     "requirements.txt"
+    ],
+    "run": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+   },
+   {
+    "when": [
+     "pyproject.toml"
+    ],
+    "run": "python3 -m venv .venv && .venv/bin/pip install -e ."
+   }
+  ],
+  "installed": [
+   ".venv",
+   "venv"
+  ],
+  "exec": [
+   {
+    "when": [
+     "uv.lock"
+    ],
+    "prefix": "uv run "
+   },
+   {
+    "when": [
+     "poetry.lock"
+    ],
+    "prefix": "poetry run "
+   },
+   {
+    "when": [
+     "venv"
+    ],
+    "prefix": "venv/bin/"
+   },
+   {
+    "prefix": ".venv/bin/"
+   }
+  ],
+  "run": [
+   {
+    "when": [
+     "main.py"
+    ],
+    "label": "python main.py",
+    "run": "${X}python main.py"
+   },
+   {
+    "when": [
+     "app.py"
+    ],
+    "label": "python app.py",
+    "run": "${X}python app.py"
+   },
+   {
+    "when": [
+     "run.py"
+    ],
+    "label": "python run.py",
+    "run": "${X}python run.py"
+   },
+   {
+    "when": [
+     "src/main.py"
+    ],
+    "label": "python -m src.main",
+    "run": "${X}python -m src.main"
+   }
+  ],
+  "processes": [
+   "Python",
+   "python",
+   "python3"
+  ],
+  "badge": "Python",
+  "color": "#3776AB"
+ },
+ {
+  "id": "go",
+  "name": "Go",
+  "language": "Go",
+  "icon": "hare",
+  "priority": 50,
+  "detect": {
+   "files": [
+    "go.mod"
+   ]
+  },
+  "runtime": {
+   "tool": "go",
+   "fallback": "latest",
+   "versionFrom": [
+    ".tool-versions~^golang ([0-9.]+)",
+    ".go-version~^([0-9.]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "air",
+    "install": "mise use -g air@latest",
+    "when": ".air.toml"
+   }
+  ],
+  "install": [
+   {
+    "run": "go mod download"
+   }
+  ],
+  "installedCheck": "go list -m all >/dev/null 2>&1",
+  "run": [
+   {
+    "when": [
+     ".air.toml"
+    ],
+    "label": "air (recarga en caliente)",
+    "run": "air",
+    "longLived": true
+   },
+   {
+    "when": [
+     "main.go"
+    ],
+    "label": "go run .",
+    "run": "go run ."
+   },
+   {
+    "when": [
+     "cmd"
+    ],
+    "label": "go run ./cmd/…",
+    "run": "C=$(ls -d cmd/*/ | grep -E 'server|api|app|web' | head -1); [ -z \"$C\" ] && C=$(ls -d cmd/*/ | head -1); go run \"./$C\""
+   },
+   {
+    "label": "go run .",
+    "run": "go run ."
+   }
+  ],
+  "port": 8080,
+  "badge": "Go",
+  "color": "#00ADD8",
+  "artifacts": [
+   "bin/*",
+   "build/*"
+  ]
+ },
+ {
+  "id": "rust",
+  "name": "Rust",
+  "language": "Rust",
+  "icon": "gearshape.2",
+  "priority": 50,
+  "detect": {
+   "files": [
+    "Cargo.toml"
+   ]
+  },
+  "runtime": {
+   "tool": "rust",
+   "binary": "cargo",
+   "fallback": "stable",
+   "versionFrom": [
+    "rust-toolchain.toml~channel\\s*=\\s*\"([^\"]+)\"",
+    "rust-toolchain~^([a-z0-9.\\-]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "trunk",
+    "install": "cargo install trunk",
+    "when": "Trunk.toml"
+   }
+  ],
+  "install": [
+   {
+    "run": "cargo fetch"
+   }
+  ],
+  "installed": [
+   "target"
+  ],
+  "run": [
+   {
+    "when": [
+     "Trunk.toml"
+    ],
+    "label": "trunk serve",
+    "run": "trunk serve --port $PORT"
+   },
+   {
+    "when": [
+     "Cargo.toml~leptos"
+    ],
+    "label": "cargo leptos watch",
+    "run": "cargo leptos watch",
+    "longLived": true
+   },
+   {
+    "label": "cargo run",
+    "run": "cargo run"
+   },
+   {
+    "label": "cargo watch -x run",
+    "run": "cargo watch -x run",
+    "longLived": true
+   }
+  ],
+  "port": 8080,
+  "badge": "Rust",
+  "color": "#DEA584",
+  "artifacts": [
+   "target/release/*"
+  ]
+ },
+ {
+  "id": "mule3",
+  "name": "Mule 3",
+  "language": "Java",
+  "icon": "point.3.connected.trianglepath.dotted",
+  "priority": 75,
+  "container": "mule3",
+  "detect": {
+   "files": [
+    "mule-project.xml",
+    "pom.xml"
+   ],
+   "contains": [
+    "pom.xml~<mule\\.version>\\s*3\\.",
+    "mule-project.xml~runtimeId=\"org\\.mule\\.tooling\\.server\\.3\\."
+   ],
+   "not": [
+    "mule-artifact.json",
+    "pom.xml~<mule\\.version>\\s*([4-9]|[1-9][0-9])\\."
+   ]
+  },
+  "runtime": {
+   "tool": "java",
+   "binary": "java",
+   "template": "temurin-{v}",
+   "machine": "jdk",
+   "pinned": "8"
+  },
+  "tools": [
+   {
+    "command": "mvn",
+    "install": "mise use -g maven@latest",
+    "when": "!mvnw"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "mvnw"
+    ],
+    "run": "chmod +x mvnw; ./mvnw -B -q -DskipTests -DskipMunitTests dependency:resolve"
+   },
+   {
+    "run": "mvn -B -q -DskipTests -DskipMunitTests dependency:resolve"
+   }
+  ],
+  "installed": [
+   "target"
+  ],
+  "run": [
+   {
+    "when": [
+     "mvnw"
+    ],
+    "label": "compilar, desplegar y arrancar Mule",
+    "run": "chmod +x mvnw && ./mvnw -B -DskipTests -DskipMunitTests -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn package ${MULE_LIBS} && ${MULE_DEPLOY} && ${MULE_JAVA}",
+    "longLived": true
+   },
+   {
+    "label": "compilar, desplegar y arrancar Mule",
+    "run": "mvn -B -DskipTests -DskipMunitTests -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn package ${MULE_LIBS} && ${MULE_DEPLOY} && ${MULE_JAVA}",
+    "longLived": true
+   }
+  ],
+  "ready": {
+   "log": "^\\*\\s+Started app '|^\\*\\s+\\S+\\s+\\*\\s+\\S+\\s+\\*\\s+DEPLOYED\\s+\\*",
+   "failed": "^\\*\\s+\\S+\\s+\\*\\s+(?:\\S+\\s+\\*\\s+)?FAILED\\s+\\*"
+  },
+  "processes": [
+   "java"
+  ],
+  "badge": "Mule",
+  "color": "#00A0DF"
+ },
+ {
+  "id": "java-spring-maven",
+  "name": "Spring Boot (Maven)",
+  "language": "Java",
+  "icon": "leaf.fill",
+  "priority": 70,
+  "detect": {
+   "files": [
+    "pom.xml"
+   ],
+   "contains": [
+    "pom.xml~spring-boot"
+   ]
+  },
+  "runtime": {
+   "tool": "java",
+   "binary": "java",
+   "template": "temurin-{v}",
+   "fallback": "21",
+   "versionFrom": [
+    "pom.xml~<java\\.version>\\s*(?:1\\.)?([0-9]+)",
+    "pom.xml~<maven\\.compiler\\.release>\\s*([0-9]+)",
+    "pom.xml~<maven\\.compiler\\.source>\\s*(?:1\\.)?([0-9]+)",
+    ".java-version~^([0-9]+)",
+    ".sdkmanrc~^java=([0-9]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "mvn",
+    "install": "mise use -g maven@latest",
+    "when": "!mvnw"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "mvnw"
+    ],
+    "run": "chmod +x mvnw; ./mvnw -q -DskipTests dependency:resolve"
+   },
+   {
+    "run": "mvn -q -DskipTests dependency:resolve"
+   }
+  ],
+  "installed": [
+   "target"
+  ],
+  "run": [
+   {
+    "when": [
+     "mvnw"
+    ],
+    "label": "spring-boot:run",
+    "run": "./mvnw spring-boot:run",
+    "longLived": true
+   },
+   {
+    "label": "spring-boot:run",
+    "run": "mvn spring-boot:run",
+    "longLived": true
+   }
+  ],
+  "port": 8080,
+  "processes": [
+   "java"
+  ],
+  "badge": "Spring",
+  "color": "#6DB33F"
+ },
+ {
+  "id": "java-maven",
+  "name": "Maven",
+  "language": "Java",
+  "icon": "cup.and.saucer",
+  "priority": 45,
+  "detect": {
+   "files": [
+    "pom.xml"
+   ]
+  },
+  "runtime": {
+   "tool": "java",
+   "binary": "java",
+   "template": "temurin-{v}",
+   "fallback": "21",
+   "versionFrom": [
+    "pom.xml~<java\\.version>\\s*(?:1\\.)?([0-9]+)",
+    "pom.xml~<maven\\.compiler\\.release>\\s*([0-9]+)",
+    "pom.xml~<maven\\.compiler\\.source>\\s*(?:1\\.)?([0-9]+)",
+    ".java-version~^([0-9]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "mvn",
+    "install": "mise use -g maven@latest",
+    "when": "!mvnw"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "mvnw"
+    ],
+    "run": "chmod +x mvnw; ./mvnw -q -DskipTests install"
+   },
+   {
+    "run": "mvn -q -DskipTests install"
+   }
+  ],
+  "installed": [
+   "target"
+  ],
+  "run": [
+   {
+    "when": [
+     "pom.xml~exec-maven-plugin"
+    ],
+    "label": "exec:java",
+    "run": "mvn -q exec:java"
+   },
+   {
+    "when": [
+     "mvnw"
+    ],
+    "label": "compilar (package)",
+    "run": "./mvnw -DskipTests package"
+   },
+   {
+    "label": "compilar (package)",
+    "run": "mvn -DskipTests package"
+   }
+  ],
+  "processes": [
+   "java"
+  ],
+  "badge": "Java",
+  "color": "#ED8B00"
+ },
+ {
+  "id": "java-spring-gradle",
+  "name": "Spring Boot (Gradle)",
+  "language": "Java/Kotlin",
+  "icon": "leaf.fill",
+  "priority": 70,
+  "detect": {
+   "any": [
+    "build.gradle",
+    "build.gradle.kts"
+   ],
+   "contains": [
+    "build.gradle~org\\.springframework\\.boot",
+    "build.gradle.kts~org\\.springframework\\.boot"
+   ]
+  },
+  "runtime": {
+   "tool": "java",
+   "binary": "java",
+   "template": "temurin-{v}",
+   "fallback": "21",
+   "versionFrom": [
+    "build.gradle.kts~languageVersion\\.set\\(JavaLanguageVersion\\.of\\(([0-9]+)",
+    "build.gradle~languageVersion\\s*=\\s*JavaLanguageVersion\\.of\\(([0-9]+)",
+    "build.gradle~sourceCompatibility\\s*=\\s*['\"]?(?:JavaVersion\\.VERSION_)?(?:1[._])?([0-9]+)",
+    ".java-version~^([0-9]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "gradle",
+    "install": "mise use -g gradle@latest",
+    "when": "!gradlew"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "gradlew"
+    ],
+    "run": "chmod +x gradlew; ./gradlew --quiet dependencies >/dev/null"
+   },
+   {
+    "run": "gradle --quiet dependencies >/dev/null"
+   }
+  ],
+  "installed": [
+   "build"
+  ],
+  "run": [
+   {
+    "when": [
+     "gradlew"
+    ],
+    "label": "bootRun",
+    "run": "./gradlew bootRun",
+    "longLived": true
+   },
+   {
+    "label": "bootRun",
+    "run": "gradle bootRun",
+    "longLived": true
+   }
+  ],
+  "port": 8080,
+  "processes": [
+   "java"
+  ],
+  "badge": "Spring",
+  "color": "#6DB33F"
+ },
+ {
+  "id": "java-gradle",
+  "name": "Gradle (JVM)",
+  "language": "Java/Kotlin",
+  "icon": "cup.and.saucer",
+  "priority": 44,
+  "detect": {
+   "any": [
+    "build.gradle",
+    "build.gradle.kts"
+   ],
+   "not": [
+    "app/src/main/AndroidManifest.xml",
+    "src/main/AndroidManifest.xml"
+   ]
+  },
+  "runtime": {
+   "tool": "java",
+   "binary": "java",
+   "template": "temurin-{v}",
+   "fallback": "21",
+   "versionFrom": [
+    ".java-version~^([0-9]+)"
+   ]
+  },
+  "tools": [
+   {
+    "command": "gradle",
+    "install": "mise use -g gradle@latest",
+    "when": "!gradlew"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "gradlew"
+    ],
+    "run": "chmod +x gradlew; ./gradlew --quiet assemble"
+   },
+   {
+    "run": "gradle --quiet assemble"
+   }
+  ],
+  "installed": [
+   "build"
+  ],
+  "run": [
+   {
+    "when": [
+     "gradlew"
+    ],
+    "label": "gradlew run",
+    "run": "./gradlew run"
+   },
+   {
+    "label": "gradle run",
+    "run": "gradle run"
+   }
+  ],
+  "processes": [
+   "java"
+  ],
+  "badge": "Java",
+  "color": "#ED8B00"
+ },
+ {
+  "id": "java-spring-maven-module",
+  "name": "Spring Boot (módulo Maven)",
+  "language": "Java",
+  "icon": "leaf.fill",
+  "priority": 0,
+  "nested": true,
+  "configEnv": "spring",
+  "detect": {
+   "files": [
+    "pom.xml"
+   ],
+   "contains": [
+    "pom.xml~spring-boot"
+   ]
+  },
+  "runtime": {
+   "tool": "java",
+   "binary": "java",
+   "template": "temurin-{v}",
+   "fallback": "21",
+   "machine": "jdk",
+   "versionFrom": [
+    "pom.xml~<java\\.version>\\s*(?:1\\.)?([0-9]+)",
+    "pom.xml~<maven\\.compiler\\.release>\\s*([0-9]+)",
+    "pom.xml~<maven\\.compiler\\.source>\\s*(?:1\\.)?([0-9]+)",
+    "../pom.xml~<java\\.version>\\s*(?:1\\.)?([0-9]+)",
+    "../pom.xml~<maven\\.compiler\\.release>\\s*([0-9]+)",
+    "../pom.xml~<maven\\.compiler\\.source>\\s*(?:1\\.)?([0-9]+)",
+    "../../pom.xml~<java\\.version>\\s*(?:1\\.)?([0-9]+)",
+    "../../pom.xml~<maven\\.compiler\\.release>\\s*([0-9]+)",
+    "../../pom.xml~<maven\\.compiler\\.source>\\s*(?:1\\.)?([0-9]+)",
+    ".java-version~^([0-9]+)"
+   ]
+  },
+  "run": [
+   {
+    "label": "compilar y ejecutar (java -jar)",
+    "run": "cd ${BUILD_ROOT} && ${BUILD} -B -DskipTests ${MAVEN_MODULE} package && cd ${DIR} && exec java -jar \"$(ls target/*.jar | grep -v -E -- '-(sources|javadoc|tests|plain)[.]jar$' | head -1)\"",
+    "longLived": true
+   }
+  ],
+  "port": 8080,
+  "processes": [
+   "java"
+  ],
+  "badge": "Spring",
+  "color": "#6DB33F"
+ },
+ {
+  "id": "java-spring-gradle-module",
+  "name": "Spring Boot (módulo Gradle)",
+  "language": "Java/Kotlin",
+  "icon": "leaf.fill",
+  "priority": 0,
+  "nested": true,
+  "configEnv": "spring",
+  "detect": {
+   "any": [
+    "build.gradle",
+    "build.gradle.kts"
+   ],
+   "contains": [
+    "build.gradle~org\\.springframework\\.boot",
+    "build.gradle.kts~org\\.springframework\\.boot"
+   ]
+  },
+  "runtime": {
+   "tool": "java",
+   "binary": "java",
+   "template": "temurin-{v}",
+   "fallback": "21",
+   "machine": "jdk",
+   "versionFrom": [
+    "build.gradle.kts~languageVersion\\.set\\(JavaLanguageVersion\\.of\\(([0-9]+)",
+    "build.gradle~languageVersion\\s*=\\s*JavaLanguageVersion\\.of\\(([0-9]+)",
+    "build.gradle~sourceCompatibility\\s*=\\s*['\\\"]?(?:JavaVersion\\.VERSION_)?(?:1[._])?([0-9]+)",
+    "../build.gradle.kts~languageVersion\\.set\\(JavaLanguageVersion\\.of\\(([0-9]+)",
+    "../build.gradle~languageVersion\\s*=\\s*JavaLanguageVersion\\.of\\(([0-9]+)",
+    "../build.gradle~sourceCompatibility\\s*=\\s*['\\\"]?(?:JavaVersion\\.VERSION_)?(?:1[._])?([0-9]+)",
+    ".java-version~^([0-9]+)"
+   ]
+  },
+  "run": [
+   {
+    "label": "bootRun",
+    "run": "cd ${BUILD_ROOT} && ${BUILD} ${GRADLE_PROJECT}bootRun",
+    "longLived": true
+   }
+  ],
+  "port": 8080,
+  "processes": [
+   "java"
+  ],
+  "badge": "Spring",
+  "color": "#6DB33F"
+ },
+ {
+  "id": "php-laravel",
+  "name": "Laravel",
+  "language": "PHP",
+  "icon": "flame",
+  "priority": 80,
+  "detect": {
+   "files": [
+    "artisan",
+    "composer.json"
+   ]
+  },
+  "runtime": {
+   "tool": "php",
+   "mise": false,
+   "install": "if command -v brew >/dev/null; then brew install php; else mise use -g php@latest; fi"
+  },
+  "tools": [
+   {
+    "command": "composer",
+    "install": "php -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\" && mkdir -p \"$HOME/.local/bin\" && php composer-setup.php --install-dir=\"$HOME/.local/bin\" --filename=composer && rm -f composer-setup.php"
+   }
+  ],
+  "install": [
+   {
+    "run": "composer install"
+   }
+  ],
+  "installed": [
+   "vendor"
+  ],
+  "after": [
+   {
+    "label": "APP_KEY",
+    "run": "php artisan key:generate --force"
+   }
+  ],
+  "run": [
+   {
+    "when": [
+     "composer.json~\"dev\"\\s*:"
+    ],
+    "label": "composer run dev",
+    "run": "composer run dev",
+    "longLived": true
+   },
+   {
+    "label": "artisan serve",
+    "run": "php artisan serve --port=$PORT"
+   }
+  ],
+  "port": 8000,
+  "envGenerated": [
+   "APP_KEY"
+  ],
+  "processes": [
+   "php"
+  ],
+  "badge": "Laravel",
+  "color": "#FF2D20"
+ },
+ {
+  "id": "php-symfony",
+  "name": "Symfony",
+  "language": "PHP",
+  "icon": "music.note",
+  "priority": 78,
+  "detect": {
+   "files": [
+    "composer.json",
+    "bin/console"
+   ]
+  },
+  "runtime": {
+   "tool": "php",
+   "mise": false,
+   "install": "if command -v brew >/dev/null; then brew install php; else mise use -g php@latest; fi"
+  },
+  "tools": [
+   {
+    "command": "composer",
+    "install": "php -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\" && mkdir -p \"$HOME/.local/bin\" && php composer-setup.php --install-dir=\"$HOME/.local/bin\" --filename=composer && rm -f composer-setup.php"
+   }
+  ],
+  "install": [
+   {
+    "run": "composer install"
+   }
+  ],
+  "installed": [
+   "vendor"
+  ],
+  "run": [
+   {
+    "label": "php -S (public/)",
+    "run": "php -S localhost:$PORT -t public"
+   }
+  ],
+  "port": 8000,
+  "envGenerated": [
+   "APP_SECRET"
+  ],
+  "processes": [
+   "php"
+  ],
+  "badge": "Symfony",
+  "color": "#000000"
+ },
+ {
+  "id": "php",
+  "name": "PHP",
+  "language": "PHP",
+  "icon": "curlybraces",
+  "priority": 42,
+  "detect": {
+   "any": [
+    "composer.json",
+    "index.php",
+    "public/index.php"
+   ]
+  },
+  "runtime": {
+   "tool": "php",
+   "mise": false,
+   "install": "if command -v brew >/dev/null; then brew install php; else mise use -g php@latest; fi"
+  },
+  "tools": [
+   {
+    "command": "composer",
+    "install": "php -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\" && mkdir -p \"$HOME/.local/bin\" && php composer-setup.php --install-dir=\"$HOME/.local/bin\" --filename=composer && rm -f composer-setup.php",
+    "when": "composer.json"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "composer.json"
+    ],
+    "run": "composer install"
+   }
+  ],
+  "installed": [
+   "vendor"
+  ],
+  "run": [
+   {
+    "when": [
+     "public/index.php"
+    ],
+    "label": "php -S (public/)",
+    "run": "php -S localhost:$PORT -t public"
+   },
+   {
+    "label": "php -S",
+    "run": "php -S localhost:$PORT"
+   }
+  ],
+  "port": 8000,
+  "processes": [
+   "php"
+  ],
+  "badge": "PHP",
+  "color": "#777BB4"
+ },
+ {
+  "id": "ruby-rails",
+  "name": "Rails",
+  "language": "Ruby",
+  "icon": "tram",
+  "priority": 80,
+  "detect": {
+   "files": [
+    "Gemfile",
+    "config/application.rb"
+   ]
+  },
+  "runtime": {
+   "tool": "ruby",
+   "fallback": "3.3",
+   "versionFrom": [
+    ".ruby-version~^(?:ruby-)?([0-9.]+)",
+    ".tool-versions~^ruby ([0-9.]+)",
+    "Gemfile~^ruby ['\"]([0-9.]+)"
+   ]
+  },
+  "install": [
+   {
+    "run": "bundle install"
+   }
+  ],
+  "installedCheck": "bundle check",
+  "after": [
+   {
+    "label": "db:prepare",
+    "run": "bin/rails db:prepare"
+   }
+  ],
+  "run": [
+   {
+    "when": [
+     "Procfile.dev",
+     "bin/dev"
+    ],
+    "label": "bin/dev",
+    "run": "bin/dev",
+    "longLived": true
+   },
+   {
+    "label": "rails server",
+    "run": "bin/rails server -p $PORT"
+   }
+  ],
+  "port": 3000,
+  "envGenerated": [
+   "SECRET_KEY_BASE"
+  ],
+  "processes": [
+   "ruby",
+   "puma"
+  ],
+  "badge": "Rails",
+  "color": "#D30001"
+ },
+ {
+  "id": "ruby-jekyll",
+  "name": "Jekyll",
+  "language": "Ruby",
+  "icon": "doc.richtext",
+  "priority": 75,
+  "detect": {
+   "files": [
+    "_config.yml"
+   ],
+   "contains": [
+    "Gemfile~jekyll"
+   ]
+  },
+  "runtime": {
+   "tool": "ruby",
+   "fallback": "3.3",
+   "versionFrom": [
+    ".ruby-version~^(?:ruby-)?([0-9.]+)"
+   ]
+  },
+  "install": [
+   {
+    "run": "bundle install"
+   }
+  ],
+  "installedCheck": "bundle check",
+  "run": [
+   {
+    "label": "jekyll serve",
+    "run": "bundle exec jekyll serve --livereload --port $PORT"
+   }
+  ],
+  "port": 4000,
+  "processes": [
+   "ruby"
+  ],
+  "badge": "Jekyll",
+  "color": "#CC0000",
+  "artifacts": [
+   "_site"
+  ]
+ },
+ {
+  "id": "ruby",
+  "name": "Ruby (Rack)",
+  "language": "Ruby",
+  "icon": "diamond",
+  "priority": 41,
+  "detect": {
+   "files": [
+    "Gemfile"
+   ]
+  },
+  "runtime": {
+   "tool": "ruby",
+   "fallback": "3.3",
+   "versionFrom": [
+    ".ruby-version~^(?:ruby-)?([0-9.]+)",
+    ".tool-versions~^ruby ([0-9.]+)"
+   ]
+  },
+  "install": [
+   {
+    "run": "bundle install"
+   }
+  ],
+  "installedCheck": "bundle check",
+  "run": [
+   {
+    "when": [
+     "config.ru"
+    ],
+    "label": "rackup",
+    "run": "bundle exec rackup -p $PORT"
+   },
+   {
+    "when": [
+     "app.rb"
+    ],
+    "label": "ruby app.rb",
+    "run": "bundle exec ruby app.rb",
+    "longLived": true
+   }
+  ],
+  "port": 9292,
+  "processes": [
+   "ruby",
+   "puma"
+  ],
+  "badge": "Ruby",
+  "color": "#CC342D"
+ },
+ {
+  "id": "dotnet",
+  "name": ".NET",
+  "language": "C#",
+  "icon": "number",
+  "priority": 50,
+  "detect": {
+   "any": [
+    "*.csproj",
+    "*.fsproj",
+    "*.sln",
+    "*.slnx"
+   ]
+  },
+  "runtime": {
+   "tool": "dotnet",
+   "fallback": "8",
+   "versionFrom": [
+    "global.json~\"version\"\\s*:\\s*\"([0-9]+\\.[0-9]+)"
+   ]
+  },
+  "install": [
+   {
+    "run": "dotnet restore"
+   }
+  ],
+  "installed": [
+   "obj"
+  ],
+  "run": [
+   {
+    "label": "dotnet watch run",
+    "run": "dotnet watch run --non-interactive",
+    "longLived": true
+   },
+   {
+    "label": "dotnet run",
+    "run": "dotnet run"
+   }
+  ],
+  "processes": [
+   "dotnet"
+  ],
+  "badge": ".NET",
+  "color": "#512BD4",
+  "artifacts": [
+   "bin/Release/*/publish",
+   "**/bin/Release/*/publish"
+  ]
+ },
+ {
+  "id": "deno",
+  "name": "Deno",
+  "language": "TypeScript",
+  "icon": "tortoise",
+  "priority": 60,
+  "detect": {
+   "any": [
+    "deno.json",
+    "deno.jsonc"
+   ]
+  },
+  "runtime": {
+   "tool": "deno",
+   "fallback": "latest",
+   "versionFrom": [
+    ".dvmrc~^([0-9.]+)",
+    ".tool-versions~^deno ([0-9.]+)"
+   ]
+  },
+  "install": [
+   {
+    "run": "deno install"
+   }
+  ],
+  "installed": [
+   "node_modules",
+   "deno.lock"
+  ],
+  "run": [
+   {
+    "when": [
+     "deno.json~\"dev\"\\s*:"
+    ],
+    "label": "deno task dev",
+    "run": "deno task dev",
+    "longLived": true
+   },
+   {
+    "when": [
+     "deno.jsonc~\"dev\"\\s*:"
+    ],
+    "label": "deno task dev",
+    "run": "deno task dev",
+    "longLived": true
+   },
+   {
+    "when": [
+     "main.ts"
+    ],
+    "label": "deno run main.ts",
+    "run": "deno run -A --watch main.ts",
+    "longLived": true
+   }
+  ],
+  "port": 8000,
+  "processes": [
+   "deno"
+  ],
+  "badge": "Deno",
+  "color": "#70FFAF",
+  "artifacts": [
+   "dist"
+  ]
+ },
+ {
+  "id": "elixir-phoenix",
+  "name": "Phoenix",
+  "language": "Elixir",
+  "icon": "flame.fill",
+  "priority": 80,
+  "detect": {
+   "files": [
+    "mix.exs"
+   ],
+   "contains": [
+    "mix.exs~:phoenix"
+   ]
+  },
+  "runtime": {
+   "tool": "elixir",
+   "binary": "mix",
+   "fallback": "latest",
+   "versionFrom": [
+    ".tool-versions~^elixir ([0-9.]+[^ \\n]*)"
+   ]
+  },
+  "install": [
+   {
+    "run": "mix local.hex --force && mix local.rebar --force && mix deps.get"
+   }
+  ],
+  "installed": [
+   "deps"
+  ],
+  "after": [
+   {
+    "label": "ecto.setup",
+    "run": "mix ecto.setup || true"
+   }
+  ],
+  "run": [
+   {
+    "label": "phx.server",
+    "run": "mix phx.server",
+    "longLived": true
+   }
+  ],
+  "port": 4000,
+  "processes": [
+   "beam.smp"
+  ],
+  "badge": "Phoenix",
+  "color": "#FD4F00",
+  "artifacts": [
+   "_build/prod/rel/*"
+  ]
+ },
+ {
+  "id": "elixir",
+  "name": "Elixir (Mix)",
+  "language": "Elixir",
+  "icon": "drop",
+  "priority": 45,
+  "detect": {
+   "files": [
+    "mix.exs"
+   ]
+  },
+  "runtime": {
+   "tool": "elixir",
+   "binary": "mix",
+   "fallback": "latest",
+   "versionFrom": [
+    ".tool-versions~^elixir ([0-9.]+[^ \\n]*)"
+   ]
+  },
+  "install": [
+   {
+    "run": "mix deps.get"
+   }
+  ],
+  "installed": [
+   "deps"
+  ],
+  "run": [
+   {
+    "label": "mix run --no-halt",
+    "run": "mix run --no-halt",
+    "longLived": true
+   }
+  ],
+  "processes": [
+   "beam.smp"
+  ],
+  "badge": "Elixir",
+  "color": "#6E4A7E"
+ },
+ {
+  "id": "flutter",
+  "name": "Flutter",
+  "language": "Dart",
+  "icon": "bird",
+  "priority": 70,
+  "detect": {
+   "files": [
+    "pubspec.yaml"
+   ],
+   "contains": [
+    "pubspec.yaml~sdk:\\s*flutter"
+   ]
+  },
+  "runtime": {
+   "tool": "flutter",
+   "fallback": "latest",
+   "versionFrom": [
+    ".fvmrc~\"flutter\"\\s*:\\s*\"([^\"]+)\"",
+    ".tool-versions~^flutter ([0-9.]+)"
+   ]
+  },
+  "install": [
+   {
+    "run": "flutter pub get"
+   }
+  ],
+  "installed": [
+   ".dart_tool"
+  ],
+  "run": [
+   {
+    "when": [
+     "web/index.html"
+    ],
+    "label": "flutter run (Chrome)",
+    "run": "flutter run -d chrome --web-port $PORT"
+   },
+   {
+    "when": [
+     "macos"
+    ],
+    "label": "flutter run (macOS)",
+    "run": "flutter run -d macos",
+    "longLived": true
+   },
+   {
+    "label": "flutter run",
+    "run": "flutter run",
+    "longLived": true
+   }
+  ],
+  "port": 8090,
+  "processes": [
+   "dart"
+  ],
+  "badge": "Flutter",
+  "color": "#02569B",
+  "artifacts": [
+   "build/app/outputs/flutter-apk/*.apk",
+   "build/app/outputs/bundle/*/*.aab",
+   "build/web"
+  ]
+ },
+ {
+  "id": "dart",
+  "name": "Dart",
+  "language": "Dart",
+  "icon": "scope",
+  "priority": 45,
+  "detect": {
+   "files": [
+    "pubspec.yaml"
+   ]
+  },
+  "runtime": {
+   "tool": "dart",
+   "fallback": "latest",
+   "versionFrom": [
+    ".tool-versions~^dart ([0-9.]+)"
+   ]
+  },
+  "install": [
+   {
+    "run": "dart pub get"
+   }
+  ],
+  "installed": [
+   ".dart_tool"
+  ],
+  "run": [
+   {
+    "label": "dart run",
+    "run": "dart run"
+   }
+  ],
+  "processes": [
+   "dart"
+  ],
+  "badge": "Dart",
+  "color": "#0175C2"
+ },
+ {
+  "id": "swift-package",
+  "name": "Swift Package",
+  "language": "Swift",
+  "icon": "swift",
+  "priority": 50,
+  "detect": {
+   "files": [
+    "Package.swift"
+   ]
+  },
+  "install": [
+   {
+    "run": "swift package resolve"
+   }
+  ],
+  "installed": [
+   ".build"
+  ],
+  "run": [
+   {
+    "label": "swift run",
+    "run": "swift run"
+   }
+  ],
+  "badge": "Swift",
+  "color": "#F05138",
+  "artifacts": [
+   ".build/release/*"
+  ]
+ },
+ {
+  "id": "xcode",
+  "name": "Xcode",
+  "language": "Swift",
+  "icon": "hammer",
+  "priority": 49,
+  "detect": {
+   "any": [
+    "*.xcworkspace",
+    "*.xcodeproj"
+   ]
+  },
+  "tools": [
+   {
+    "command": "pod",
+    "install": "mise use -g cocoapods@latest",
+    "when": "Podfile"
+   }
+  ],
+  "install": [
+   {
+    "when": [
+     "Podfile"
+    ],
+    "run": "pod install"
+   }
+  ],
+  "installed": [
+   "Pods"
+  ],
+  "run": [
+   {
+    "label": "Abrir en Xcode",
+    "run": "W=$(ls -d *.xcworkspace 2>/dev/null | head -1); [ -z \"$W\" ] && W=$(ls -d *.xcodeproj | head -1); open -a Xcode \"$W\""
+   }
+  ],
+  "badge": "Swift",
+  "color": "#F05138"
+ },
+ {
+  "id": "hugo",
+  "name": "Hugo",
+  "language": "Go (sitio)",
+  "icon": "doc.text.image",
+  "priority": 60,
+  "detect": {
+   "any": [
+    "hugo.toml",
+    "hugo.yaml",
+    "hugo.json",
+    "config.toml~baseURL"
+   ]
+  },
+  "runtime": {
+   "tool": "hugo",
+   "fallback": "latest",
+   "versionFrom": [
+    ".hugo-version~^([0-9.]+)",
+    ".tool-versions~^hugo ([0-9.]+)"
+   ]
+  },
+  "run": [
+   {
+    "label": "hugo server",
+    "run": "hugo server -D --port $PORT"
+   }
+  ],
+  "port": 1313,
+  "processes": [
+   "hugo"
+  ],
+  "badge": "Hugo",
+  "color": "#FF4088",
+  "artifacts": [
+   "public"
+  ]
+ },
+ {
+  "id": "procfile",
+  "name": "Procfile",
+  "language": "Varios",
+  "icon": "list.bullet.rectangle",
+  "priority": 20,
+  "detect": {
+   "any": [
+    "Procfile.dev",
+    "Procfile"
+   ]
+  },
+  "tools": [
+   {
+    "command": "overmind",
+    "install": "mise use -g overmind@latest"
+   }
+  ],
+  "run": [
+   {
+    "when": [
+     "Procfile.dev"
+    ],
+    "label": "overmind (Procfile.dev)",
+    "run": "overmind start -f Procfile.dev -N",
+    "longLived": true
+   },
+   {
+    "label": "overmind (Procfile)",
+    "run": "overmind start -N",
+    "longLived": true
+   }
+  ],
+  "badge": "Procfile",
+  "color": "#8E8E93"
+ },
+ {
+  "id": "justfile",
+  "name": "just",
+  "language": "Varios",
+  "icon": "list.bullet",
+  "priority": 15,
+  "detect": {
+   "any": [
+    "justfile",
+    "Justfile"
+   ],
+   "contains": [
+    "justfile~^(dev|run|serve|start):",
+    "Justfile~^(dev|run|serve|start):"
+   ]
+  },
+  "tools": [
+   {
+    "command": "just",
+    "install": "mise use -g just@latest"
+   }
+  ],
+  "run": [
+   {
+    "when": [
+     "justfile~^dev:"
+    ],
+    "label": "just dev",
+    "run": "just dev",
+    "longLived": true
+   },
+   {
+    "when": [
+     "Justfile~^dev:"
+    ],
+    "label": "just dev",
+    "run": "just dev",
+    "longLived": true
+   },
+   {
+    "label": "just run",
+    "run": "just run"
+   }
+  ],
+  "badge": "just",
+  "color": "#8E8E93"
+ },
+ {
+  "id": "taskfile",
+  "name": "Task",
+  "language": "Varios",
+  "icon": "checklist",
+  "priority": 15,
+  "detect": {
+   "any": [
+    "Taskfile.yml",
+    "Taskfile.yaml"
+   ]
+  },
+  "tools": [
+   {
+    "command": "task",
+    "install": "mise use -g task@latest"
+   }
+  ],
+  "run": [
+   {
+    "label": "task dev",
+    "run": "task dev",
+    "longLived": true
+   },
+   {
+    "label": "task",
+    "run": "task"
+   }
+  ],
+  "badge": "Task",
+  "color": "#29BEB0"
+ },
+ {
+  "id": "makefile",
+  "name": "Makefile",
+  "language": "Varios",
+  "icon": "wrench.and.screwdriver",
+  "priority": 10,
+  "detect": {
+   "contains": [
+    "Makefile~^(dev|run|serve|start|up):"
+   ]
+  },
+  "run": [
+   {
+    "when": [
+     "Makefile~^dev:"
+    ],
+    "label": "make dev",
+    "run": "make dev",
+    "longLived": true
+   },
+   {
+    "when": [
+     "Makefile~^run:"
+    ],
+    "label": "make run",
+    "run": "make run"
+   },
+   {
+    "when": [
+     "Makefile~^serve:"
+    ],
+    "label": "make serve",
+    "run": "make serve",
+    "longLived": true
+   },
+   {
+    "when": [
+     "Makefile~^start:"
+    ],
+    "label": "make start",
+    "run": "make start",
+    "longLived": true
+   },
+   {
+    "label": "make up",
+    "run": "make up"
+   }
+  ],
+  "badge": "Make",
+  "color": "#8E8E93"
+ },
+ {
+  "id": "static-site",
+  "name": "Sitio estático",
+  "language": "HTML",
+  "icon": "doc.richtext",
+  "priority": 5,
+  "detect": {
+   "files": [
+    "index.html"
+   ],
+   "not": [
+    "package.json"
+   ]
+  },
+  "run": [
+   {
+    "label": "servidor estático",
+    "run": "python3 -m http.server $PORT"
+   }
+  ],
+  "port": 8080,
+  "processes": [
+   "Python",
+   "python3"
+  ],
+  "badge": "HTML",
+  "color": "#E34F26"
+ }
+]

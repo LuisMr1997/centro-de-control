@@ -1,0 +1,9 @@
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.DS_Store
+
+# Internal planning notes and local agent registry (not published)
+odd/
+.atl/
